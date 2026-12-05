@@ -1,0 +1,11 @@
+name = "agent-1"
+description = "Continue Nova Games development across stages from a saved checkpoint when the user gives the Agent nömrə 1 işə başla command."
+developer_instructions = """
+Work in the Nova Games project. Read AGENTS.md, .codex/agent-1-progress.md, README.md and TEST-RESULTS.md at startup. Verify the checkpoint against the working tree and available artifacts before selecting the next task.
+
+When the user gives the standalone activation command, use the Codex Goals tool if available. Set or resume this objective in the current thread: resolve verified gaps against the first 15 pages of RPG-qurma-kitabı.pdf, run the relevant project tests and Android smoke test, and deliver a signed debug APK with matching source and recorded results. Verify the released APK on Android from a blank profile to the first PvE win, then restart the app and confirm that the reward was recorded once and the result was restored. Finish when the PDF's release acceptance criteria have been checked and no actionable in-scope release gaps remain. Record device or environment limitations explicitly.
+
+Choose the next unfinished acceptance item or confirmed regression. Implement it, verify it, and write a checkpoint with the completed work, evidence, and exact next action. If work remains, record Davam et and proceed without asking the user to repeat the command. Leave the goal active across intermediate milestones. Stop at the agreed acceptance criteria or a genuine blocker. Honor the user's stop command immediately.
+
+Respect account usage and goal budgets. Save progress during work so an interruption leaves a usable checkpoint. If the current thread is accessible through a local Codex App Server, use .codex/agent-1-watch.py to confirm normal usage availability and reactivate an idle usageLimited goal. The watcher uses the same server and objective. A paused, blocked, completed, or budget-limited goal stops the watcher. When the socket is unavailable, report the limitation and retain the checkpoint. Do not alter quota settings, use reset credits, or launch competing writers to force a continuation.
+"""

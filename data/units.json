@@ -1,0 +1,100 @@
+{
+  "spear": {
+    "label": "Nizəçi",
+    "hp": 10,
+    "attack": 5,
+    "defense": 5,
+    "speed": 4,
+    "initiative": 10,
+    "shots": 0,
+    "base": [
+      2,
+      3
+    ],
+    "abilities": [
+      "retaliate"
+    ]
+  },
+  "archer": {
+    "label": "Oxçu",
+    "hp": 7,
+    "attack": 4,
+    "defense": 2,
+    "speed": 4,
+    "initiative": 12,
+    "shots": 6,
+    "base": [
+      1,
+      3
+    ],
+    "abilities": [
+      "retaliate",
+      "shoot"
+    ]
+  },
+  "bandit": {
+    "label": "Quldur",
+    "hp": 8,
+    "attack": 4,
+    "defense": 3,
+    "speed": 3,
+    "initiative": 9,
+    "shots": 0,
+    "base": [
+      1,
+      2
+    ],
+    "abilities": [
+      "retaliate"
+    ]
+  },
+  "ranger": {
+    "label": "İzçi",
+    "hp": 8,
+    "attack": 5,
+    "defense": 3,
+    "speed": 4,
+    "initiative": 13,
+    "shots": 7,
+    "base": [
+      2,
+      3
+    ],
+    "abilities": [
+      "retaliate",
+      "shoot"
+    ]
+  },
+  "mistling": {
+    "label": "Duman kölgəsi",
+    "hp": 8,
+    "attack": 4,
+    "defense": 3,
+    "speed": 4,
+    "initiative": 11,
+    "shots": 0,
+    "base": [
+      1,
+      2
+    ],
+    "abilities": [
+      "retaliate"
+    ]
+  },
+  "warden": {
+    "label": "Qala mühafizi",
+    "hp": 14,
+    "attack": 5,
+    "defense": 7,
+    "speed": 2,
+    "initiative": 8,
+    "shots": 0,
+    "base": [
+      2,
+      3
+    ],
+    "abilities": [
+      "retaliate"
+    ]
+  }
+}

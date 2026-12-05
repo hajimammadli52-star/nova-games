@@ -1,0 +1,7 @@
+{
+  "commander": {"name": "Rəna", "role": "Qarnizon rəisi"},
+  "forester": {"name": "Tural", "role": "Meşə bələdçisi"},
+  "ferrier": {"name": "Leyla", "role": "Bərə kapitanı"},
+  "engineer": {"name": "Murad", "role": "Qala ustası"},
+  "keeper": {"name": "Aylin", "role": "Mayak keşikçisi"}
+}

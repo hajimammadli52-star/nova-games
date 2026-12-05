@@ -1,0 +1,24 @@
+{
+  "hunt": {
+    "message": "Karvançılar qarnizona qayıtdılar. Kəşfiyyatçılar meşə və sahil yolunu nişanladılar."
+  },
+  "forest": {
+    "message": "Duman kölgələri dar cığırdan çəkildi. Tapdığın açar qalanın yan qapısına uyğundur.",
+    "waiting": "Sahildə gəmi bileti qalıb.",
+    "ready": "Açar da, bilet də hazırdır. Qala yolu açıldı."
+  },
+  "coast": {
+    "message": "Körpü açıqdır. Bu bileti bərəyə minəndə mənə göstərərsən.",
+    "waiting": "Meşədə yan qapının açarı qalıb.",
+    "ready": "Açar da, bilet də hazırdır. Qala yolu açıldı."
+  },
+  "fort": {
+    "message": "Darvazanı açdıq. Ustalar yan keçidi təmirə başladı, ilk gəmilər sahilə yanaşır. İndi mayakın işığını qaytarmalıyıq."
+  },
+  "patrol": {
+    "message": "Mayak yenidən gəmilərə yol göstərir. Duman keşikçilərinə qoşulmaq istəsən, gildiyada səni gözləyirəm."
+  },
+  "guild": {
+    "message": "Sınaq başa çatdı. Bu gündən liman keşikçilərindən birisən. İlk növbəni gildiyadan seçə bilərsən."
+  }
+}

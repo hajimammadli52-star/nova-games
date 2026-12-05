@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: duman-limani
+    runtime: static
+    branch: render-web
+    buildCommand: test -s web/index.html && test -s web/index.wasm && test -s web/index.pck
+    staticPublishPath: ./web

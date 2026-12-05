@@ -1,0 +1,481 @@
+{
+  "levels": [
+    0,
+    100,
+    250
+  ],
+  "starting_army": [
+    {
+      "type": "spear",
+      "count": 8
+    },
+    {
+      "type": "archer",
+      "count": 4
+    }
+  ],
+  "nodes": [
+    {
+      "id": "hunt",
+      "speaker": "commander",
+      "name": "Köhnə keçid",
+      "dialogue": "Karvan yolu tutulub. Duman çəkilməzdən əvvəl keçidi aç.",
+      "requires": [],
+      "level": 1,
+      "mode": "hunt",
+      "enemy_count": 3,
+      "enemies": [
+        {
+          "type": "bandit",
+          "count": 3
+        }
+      ],
+      "xp": 40,
+      "gold": 30,
+      "flags": [
+        "hunt"
+      ]
+    },
+    {
+      "id": "forest",
+      "speaker": "forester",
+      "name": "Meşə pusqusu",
+      "dialogue": "Duman kölgələri iki dar cığırı qoruyur. Keçiddə yolu bağla və bitki açarını götür.",
+      "requires": [
+        "hunt"
+      ],
+      "level": 1,
+      "mode": "campaign",
+      "enemy_count": 5,
+      "enemies": [
+        {
+          "type": "mistling",
+          "count": 5,
+          "cell": 39
+        }
+      ],
+      "xp": 60,
+      "gold": 45,
+      "flags": [
+        "herb_key"
+      ],
+      "blocks": [
+        23,
+        24,
+        43,
+        44,
+        55,
+        56
+      ],
+      "walls": {}
+    },
+    {
+      "id": "coast",
+      "speaker": "ferrier",
+      "name": "Sahil gözətçisi",
+      "dialogue": "Oxçular körpüyə nəzarət edir. Nizəçiləri irəli çək, atıcıları yaxın döyüşə məcbur et və gəmi biletini al.",
+      "requires": [
+        "hunt"
+      ],
+      "level": 1,
+      "mode": "campaign",
+      "enemy_count": 6,
+      "enemies": [
+        {
+          "type": "archer",
+          "count": 3,
+          "cell": 29
+        },
+        {
+          "type": "bandit",
+          "count": 3,
+          "cell": 69
+        }
+      ],
+      "xp": 60,
+      "gold": 45,
+      "flags": [
+        "ship_ticket"
+      ],
+      "blocks": [
+        32,
+        33,
+        34,
+        45,
+        46,
+        47
+      ],
+      "walls": {}
+    },
+    {
+      "id": "fort",
+      "speaker": "engineer",
+      "name": "Liman qalası",
+      "dialogue": "Mühafizlər qapının arxasında hazır dayanıb. Yan keçidlərdən irəlilə və ya mancanaqla barrikadanı dağıt.",
+      "siege_charges": 2,
+      "requires": [
+        "herb_key",
+        "ship_ticket"
+      ],
+      "level": 1,
+      "mode": "campaign",
+      "enemy_count": 7,
+      "enemies": [
+        {
+          "type": "warden",
+          "count": 3,
+          "cell": 39
+        },
+        {
+          "type": "archer",
+          "count": 2,
+          "cell": 19
+        },
+        {
+          "type": "bandit",
+          "count": 2,
+          "cell": 69
+        }
+      ],
+      "xp": 60,
+      "gold": 45,
+      "flags": [
+        "harbor_free"
+      ],
+      "blocks": [
+        16,
+        56,
+        66
+      ],
+      "walls": {
+        "26": 1,
+        "36": 2,
+        "46": 1
+      }
+    },
+    {
+      "id": "patrol",
+      "speaker": "keeper",
+      "name": "Mayak keşikçiliyi",
+      "dialogue": "Liman azaddır. Gildiyaya qoşulmazdan əvvəl mayakı duman kölgələrindən təmizlə.",
+      "requires": [
+        "harbor_free"
+      ],
+      "level": 2,
+      "mode": "campaign",
+      "enemy_count": 6,
+      "enemies": [
+        {
+          "type": "mistling",
+          "count": 4,
+          "cell": 48
+        },
+        {
+          "type": "bandit",
+          "count": 2,
+          "cell": 79
+        }
+      ],
+      "blocks": [
+        25,
+        35,
+        45,
+        54,
+        64
+      ],
+      "xp": 60,
+      "gold": 45,
+      "flags": [
+        "patrol"
+      ]
+    },
+    {
+      "id": "guild",
+      "speaker": "keeper",
+      "name": "Gildiya sınağı",
+      "dialogue": "Duman keşikçilərinin sınağında zirehli mühafizlər və çevik atıcılarla qarşılaş.",
+      "requires": [],
+      "level": 3,
+      "mode": "guild",
+      "enemy_count": 5,
+      "enemies": [
+        {
+          "type": "warden",
+          "count": 3,
+          "cell": 38
+        },
+        {
+          "type": "ranger",
+          "count": 2,
+          "cell": 59
+        }
+      ],
+      "xp": 60,
+      "gold": 45,
+      "flags": [
+        "guild"
+      ],
+      "blocks": [
+        24,
+        34,
+        44,
+        55
+      ],
+      "walls": {}
+    },
+    {
+      "id": "daily",
+      "speaker": "commander",
+      "name": "Gündəlik keşik",
+      "dialogue": "Bu gün liman keşikçilərinə kömək et.",
+      "requires": [
+        "guild"
+      ],
+      "level": 3,
+      "mode": "daily",
+      "enemy_count": 8,
+      "enemies": [
+        {
+          "type": "bandit",
+          "count": 8
+        }
+      ],
+      "xp": 60,
+      "gold": 45,
+      "flags": []
+    },
+    {
+      "id": "daily_ferry",
+      "speaker": "ferrier",
+      "name": "Bərə müşayiəti",
+      "dialogue": "Sahil bərəsini limana çatdır. Sahildə pusqu quran oxçuları və quldurları dəf et.",
+      "requires": [
+        "guild"
+      ],
+      "level": 3,
+      "mode": "daily",
+      "enemy_count": 8,
+      "enemies": [
+        {
+          "type": "archer",
+          "count": 3,
+          "cell": 29
+        },
+        {
+          "type": "bandit",
+          "count": 5,
+          "cell": 69
+        }
+      ],
+      "blocks": [
+        32,
+        33,
+        34,
+        45,
+        46,
+        47
+      ],
+      "xp": 60,
+      "gold": 45,
+      "flags": []
+    },
+    {
+      "id": "duel",
+      "speaker": "commander",
+      "name": "Təlim dueli",
+      "dialogue": "Tək komandaya qarşı taktikanı sına.",
+      "requires": [
+        "hunt"
+      ],
+      "level": 1,
+      "mode": "duel",
+      "enemy_count": 6,
+      "enemies": [
+        {
+          "type": "bandit",
+          "count": 6
+        }
+      ],
+      "xp": 0,
+      "gold": 0,
+      "flags": []
+    },
+    {
+      "id": "pairs",
+      "speaker": "commander",
+      "name": "Dörd bayraq",
+      "dialogue": "İkinci komandanın son dəstəsinədək müttəfiqinlə döyüş.",
+      "requires": [
+        "hunt"
+      ],
+      "level": 2,
+      "mode": "pairs",
+      "enemy_count": 5,
+      "enemies": [
+        {
+          "type": "bandit",
+          "count": 5
+        }
+      ],
+      "xp": 0,
+      "gold": 0,
+      "flags": []
+    },
+    {
+      "id": "wave",
+      "speaker": "engineer",
+      "name": "Dalğa müdafiəsi",
+      "dialogue": "Maneələri qoru və sahildəki dalğaları dəf et.",
+      "requires": [
+        "hunt"
+      ],
+      "level": 2,
+      "mode": "wave",
+      "enemy_count": 4,
+      "enemies": [
+        {
+          "type": "bandit",
+          "count": 4
+        }
+      ],
+      "xp": 0,
+      "gold": 0,
+      "flags": []
+    },
+    {
+      "id": "season",
+      "speaker": "keeper",
+      "name": "Fənər gecəsi",
+      "dialogue": "Duman sınaqlarında fənər işığı topla.",
+      "requires": [
+        "hunt"
+      ],
+      "level": 2,
+      "mode": "season",
+      "enemy_count": 5,
+      "enemies": [
+        {
+          "type": "bandit",
+          "count": 5
+        }
+      ],
+      "xp": 0,
+      "gold": 0,
+      "flags": []
+    },
+    {
+      "id": "cup_opening",
+      "speaker": "keeper",
+      "name": "Mayak kuboku · Seçmə",
+      "dialogue": "Quru tərsanədə ilk rəqibin çevik nizəçilər və oxçularla çıxır.",
+      "requires": ["hunt"],
+      "level": 2,
+      "mode": "tournament",
+      "enemies": [{"type":"spear","count":4,"cell":29},{"type":"archer","count":2,"cell":59}],
+      "xp": 0,
+      "gold": 15,
+      "flags": ["cup_opening"]
+    },
+    {
+      "id": "cup_semifinal",
+      "speaker": "keeper",
+      "name": "Mayak kuboku · Yarımfinal",
+      "dialogue": "Dalğaqıranda sürətli izçiləri ağır mühafizlər qoruyur.",
+      "requires": ["cup_opening"],
+      "level": 2,
+      "mode": "tournament",
+      "enemies": [{"type":"warden","count":3,"cell":39},{"type":"ranger","count":3,"cell":69}],
+      "xp": 0,
+      "gold": 25,
+      "flags": ["cup_semifinal"]
+    },
+    {
+      "id": "cup_final",
+      "speaker": "keeper",
+      "name": "Mayak kuboku · Final",
+      "dialogue": "Fənər yandırılıb. Kubokun son döyüşündə iki yoldan hücum gəlir.",
+      "requires": ["cup_semifinal"],
+      "level": 2,
+      "mode": "tournament",
+      "enemies": [{"type":"warden","count":4,"cell":29},{"type":"archer","count":4,"cell":59},{"type":"mistling","count":3,"cell":79}],
+      "xp": 0,
+      "gold": 55,
+      "flags": ["cup_final"]
+    }
+  ],
+  "factions": {
+    "harbor": {"name":"Sahil qarnizonu","description":"Qüllədə uzaqdan döyüşən izçiləri çağırır.","recruit":"ranger","level":1},
+    "fog": {"name":"Duman yürüşçüləri","description":"Qüllədə sürətli duman kölgələrini çağırır.","recruit":"mistling","level":2}
+  },
+  "talents": {
+    "bulwark": {"name":"Sipər xətti","description":"Öz dəstələrinin müdafiəsi +1.","defense":1,"level":2},
+    "spark": {"name":"Fənər qığılcımı","description":"Döyüşə +2 mana ilə başlayırsan.","mana":2,"level":2}
+  },
+  "mail": [
+    {"id":"welcome","speaker":"commander","title":"Qarnizona xoş gəlmisən","body":"İlk keşik üçün ordunu təsdiqlə və xəritədə Köhnə keçidi aç."},
+    {"id":"fork","speaker":"commander","requires":"hunt","title":"İki yol açıldı","body":"Meşədə bitki açarını, sahildə isə gəmi biletini axtar. Liman qalasına giriş üçün hər ikisi lazımdır."},
+    {"id":"siege","speaker":"engineer","requires":"herb_key","also_requires":"ship_ticket","title":"Mancanaq hazırdır","body":"Liman qalasında iki atışın var. Kvadratla işarələnən uzaq barrikadaya iki dəfə toxun."},
+    {"id":"cup","speaker":"keeper","requires":"cup_final","title":"Mayak kubokunun qalibi","body":"Üç rəqibi keçdin. Final mükafatı artıq xəzinəndədir."}
+  ],
+  "items": {
+    "bow": {
+      "name": "Qamış yayı",
+      "slot": "əl",
+      "price": 15,
+      "sale": 7,
+      "durability": 12,
+      "repair_per_point": 1,
+      "ranged": 1
+    },
+    "longbow": {
+      "name": "Dəniz yayı",
+      "slot": "əl",
+      "price": 25,
+      "sale": 12,
+      "durability": 18,
+      "repair_per_point": 1,
+      "ranged": 1
+    },
+    "harbor_coat": {
+      "name": "Liman zirehi",
+      "slot": "zireh",
+      "price": 30,
+      "sale": 15,
+      "durability": 16,
+      "repair_per_point": 2,
+      "defense": 1
+    },
+    "beacon_badge": {
+      "name": "Mayak nişanı",
+      "slot": "nişan",
+      "price": 20,
+      "sale": 10,
+      "durability": 14,
+      "repair_per_point": 1,
+      "mana": 2
+    }
+  },
+  "season": {
+    "duration_days": 28,
+    "attempts": 3,
+    "win_points": 12,
+    "level_points": 24
+  },
+  "harbor_economy": {
+    "materials": {
+      "wood": {"name":"Ağac","buy":8,"sell":4},
+      "ore": {"name":"Filiz","buy":10,"sell":6}
+    },
+    "jobs": {
+      "dock": {"name":"Körpüdə növbə","seconds":75,"gold":12},
+      "woodcutting": {"name":"Sahil meşəsindən ağac yığ","seconds":45,"material":"wood","quantity":2},
+      "mining": {"name":"Qaya ocağından filiz çıxar","seconds":60,"material":"ore","quantity":2}
+    },
+    "storehouse": {"name":"Liman anbarı","gold":15,"wood":3,"ore":2,"gather_bonus":1}
+  },
+  "tower": {
+    "level": 2,
+    "cost": 30,
+    "recruit_cost": 10
+  }
+}
