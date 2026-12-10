@@ -3,7 +3,13 @@
 - Vəziyyət · 0.24.0-da yerli döyüşdə cari dəstə və növbəti iki gediş üçün portretli növbə zolağı əlavə edildi.
 - Android sınağı · Sahil gözətçisində hədəfə ilk toxunuş yalnız proqnozu açdı. Təsdiq bir ox sərf etdi. Rəqibin gedişindən sonra sıra nizəçiyə keçdi. Ekran və profil tətbiq yenidən başladıldıqda eyni vəziyyətə qayıtdı.
 - Son təhvil · Duman Limanı 0.24.0. İmzalı APK, mənbə arxivi və Android kadrları hazırdır. Hər iki kampaniya sırası və 46 mühərrik yoxlaması keçdi.
-- Davam et · PDF-in 8-ci səhifəsi üzrə döyüşdə son əmrin zərər, itki və cavab zərbəsini birlikdə yoxla. Hazırda yan panel hadisələrdən yalnız sonuncunu göstərir.
+- İş qaydası · Android sınaq paketlərini yerli hazırla. GitHub-a və Render üçün veb yığıma istifadəçinin ayrıca “push elə” göstərişi ilə keç.
+- Yerli 0.25.0 · PDF-in 8-ci səhifəsinə uyğun **Son hücum** paneli zərəri, itkini və varsa cavab zərbəsini eyni yerdə göstərir. Məlumat saxlanmış hadisələrdən oxunur.
+- Cari prioritet · Personaj modelləri və oyunun ab-havası. Fiziki telefon və onlayn server mərhələləri gözləyir.
+- Yerli 0.26.0 · Girişdə geniş liman mənzərəsi və qısa forma, sahil ekranlarında dalğa səsi, orduda altı iri plan və bazarda tacir Nigarın orijinal Blender portreti.
+- Yerli 0.27.0 · Meşə pusqusu öz panoraması, külək səsi və meydan palitrası ilə açılır. Turalın Blender portretinə səfər çantası və yol nişanları əlavə edildi. Qələbədən sonra limana qayıdanda sahil səsi bərpa olunur.
+- Yerli 0.28.0 · Altı döyüş modelinin zireh və aksesuarları zənginləşdirildi. Beş poza üzrə 240 kadr, oxun qövs üzrə uçuşu, zərbə hissəcikləri, sıra ilə cavab zərbəsi və maneədən yayınan hərəkət əlavə olundu.
+- Yerli 0.29.0 · Yaxın döyüş hədəfi hərəkət məsafəsindəki boş qonşu xanadan vurula bilir. Sınaqda marşrut, hücum və varsa cavab zərbəsi bir növbə kimi saxlanıldı. Qaydanı yerli döyüş, AI və şəbəkə serveri ortaq işlədir.
 - Sübut · `TEST-RESULTS.md` və `/workspace/nova-games-output/Duman-Limani.apk`. ARM64 və x86-64 kitabxanalarını daşıyan təhvil APK-sı Android 11 emulyatoruna quraşdırıldı. Quraşdırılmış faylın SHA-256 dəyəri tutuşduruldu, oyun açıldı və jurnaldakı dörd qeyd bərpa olundu.
 - Bu icra · PDF-in A–F mərhələləri üzrə hər iki UI marşrutu, 37 mühərrik yoxlaması, profil, vaxt həddi və mövsüm sınaqları, TCP və şəbəkə UI sınaqları keçdi. Mənbə arxivi ayrıca qovluqda açıldı və Godot-da işə düşdü.
 - Android sınağı · Əsas Android 11 emulyatorunda imzalı APK boş profildən Köhnə keçid qələbəsinə qədər oynandı. 40 XP, 30 qızıl və bir tarixçə qeydi yazıldı. Tətbiq yenidən başladıldıqda qələbə ekranı və saxlanmış fayl bərpa olundu. Mükafat ikinci dəfə yazılmadı. Sübut görüntüləri `android-first-pve-` adı ilə ekran arxivindədir.

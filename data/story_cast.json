@@ -3,5 +3,6 @@
   "forester": {"name": "Tural", "role": "Meşə bələdçisi"},
   "ferrier": {"name": "Leyla", "role": "Bərə kapitanı"},
   "engineer": {"name": "Murad", "role": "Qala ustası"},
-  "keeper": {"name": "Aylin", "role": "Mayak keşikçisi"}
+  "keeper": {"name": "Aylin", "role": "Mayak keşikçisi"},
+  "merchant": {"name": "Nigar", "role": "Liman taciri"}
 }

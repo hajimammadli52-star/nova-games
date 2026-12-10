@@ -11,7 +11,7 @@ from mathutils import Matrix, Vector
 SOURCE = Path(__file__).resolve().parent
 OUT = SOURCE.parent
 CELL = 144
-COLS = 4
+COLS = 8
 ROWS = 5
 KINDS = ("spear", "archer", "bandit", "ranger", "mistling", "warden")
 SKIN = "#b47d59"
@@ -128,7 +128,7 @@ def make(kind, index):
         shaft("Greave" if armored else "Bound leather", leg, (0, 0, -0.52), (0, 0, -0.94), 0.122, STEEL if armored else LEATHER, 0.112)
         block("Boot", leg, (0, -0.07, -0.992), (0.25, 0.38, 0.22), INK, 0.04)
         shaft("Boot binding", leg, (-0.11, -0.112, -0.73), (0.11, -0.112, -0.73), 0.032, trim)
-    if kind == "ranger":
+    if kind in ("ranger", "bandit"):
         plate("Weather cape", torso, [(-.38,.44),(.30,.52),(.33,-.69),(.02,-.60),(-.37,-.75)], .17,.24,shade)
         orb("Cloak clasp", torso, (-.22,-.28,.43), (.088,.04,.085), trim)
     if caster:
@@ -136,6 +136,17 @@ def make(kind, index):
             shaft("Frayed shroud", torso, (x * .8, .14, .05), (x * 1.35, .24, -.74 - i % 2 * .17), .20, shade if i % 2 else cloth, 0.02, 4)
         orb("Moonstone", torso, (0, -0.265, .28), (.155, .11, .17), trim)
     shaft("Brigandine" if armored else "Tunic", torso, (0, 0, -0.12), (0, 0, 0.58), .32, cloth, .414 if heavy else .36, 8)
+    if armored:
+        for layer in range(3):
+            z = 0.08 + layer * 0.13
+            plate("Overlapping breastplate", torso,
+                  [(-.28,z+.09),(.28,z+.09),(.24,z-.035),(0,z-.08),(-.24,z-.035)],
+                  -.335 - layer * .015, -.28, STEEL if layer != 1 else shade)
+            for side in (-1, 1):
+                orb("Breastplate rivet",torso,(side*.205,-.36-layer*.015,z+.016),(.031,.026,.033),trim)
+    elif not caster:
+        block("Leather belt pouch",torso,(-.29,-.223,-.23),(.215,.17,.25),LEATHER,.034)
+        orb("Pouch clasp",torso,(-.29,-.324,-.19),(.042,.022,.034),trim)
     block("Belt", torso, (0, 0, -0.04), (0.64, 0.55, 0.11), LEATHER)
     block("Clasp", torso, (0, -.29, -.03), (0.16, 0.08, .125), trim)
     shaft("Collar", torso, (-.21, -.18, .57), (.21, -.18, .57), .092, trim)
@@ -188,8 +199,9 @@ def make(kind, index):
     elif kind in ("archer", "ranger"):
         bow(left, trim, kind == "ranger")
     elif caster:
-        for index, x in enumerate((-.08, .07)):
-            shaft("Fog talon", right if index else left, (x,-.17,-.45),(x*1.5,-.31,-.71),.084,trim,0.015,5)
+        for arm in arms:
+            for x in (-.065, 0.0, .065):
+                shaft("Fog talon",arm,(x,-.17,-.49),(x*1.5,-.31,-.69-abs(x)),.034,trim,.005,5)
     else:
         blade = STEEL if heavy else "#d4aaa0"
         shaft("Blade grip", right, (0,-.15,-.65),(0,-.15,-.31),.068,LEATHER)
@@ -203,11 +215,12 @@ def animate(kind, rig):
     root, torso, head, arms, legs = rig
     base_x = root.location.x
     ranged = kind in ("archer", "ranger")
+    caster = kind == "mistling"
     for row in range(ROWS):
         for pose in range(COLS):
             phase = pose / (COLS - 1)
             sway = sin(pose * tau / COLS)
-            exertion = (0.12, 0.52, 1.0, 0.22)[pose]
+            exertion = (0.06, .23, .52, .82, 1.0, .63, .32, .12)[pose]
             root.rotation_euler = torso.rotation_euler = head.rotation_euler = (0, 0, 0)
             root.location = (base_x, 0, 0)
             torso.location.z = 1.18
@@ -219,29 +232,43 @@ def animate(kind, rig):
                 torso.rotation_euler.y = radians(sway * 4)
                 torso.location.z += 0.028 * (1 + sway)
                 head.rotation_euler.z = radians(sway * 7)
+                arms[1].rotation_euler.x += radians(3 * sin(pose * tau / COLS + .6))
             elif row == 1:
+                if caster:
+                    torso.location.z += .11 + .07 * sin(pose * tau / COLS + .6)
+                    torso.rotation_euler.x = radians(sway * 7)
                 for index in (0, 1):
                     direction = 1 if index == 0 else -1
-                    legs[index].rotation_euler.x = radians(direction * sway * 32)
-                    arms[index].rotation_euler.x += radians(-direction * sway * 24)
+                    stride = 14 if caster else 24 if kind == "warden" else 35
+                    legs[index].rotation_euler.x = radians(direction * sway * stride)
+                    arms[index].rotation_euler.x += radians(-direction * sway * 21)
                 root.location.z = 0.07 * abs(sway)
+                torso.rotation_euler.y = radians(4 * sin(pose * tau / COLS + .7))
                 torso.rotation_euler.z = radians(10 * sway)
             elif row == 2:
                 torso.rotation_euler = (radians(exertion * 11),radians(exertion * 12),radians(-exertion * 18))
                 if ranged:
                     arms[0].rotation_euler = (radians(-70 * exertion),radians(28 * exertion),radians(22 * exertion))
                     arms[1].rotation_euler = (radians(-98 * exertion),radians(-41 * exertion),radians(-24 * exertion))
+                elif caster:
+                    for side, arm in enumerate(arms):
+                        arm.rotation_euler = (radians(-108 * exertion), radians((-24 if side == 0 else 24) * exertion),0)
+                    torso.location.z += .14 * exertion
                 else:
-                    arms[1].rotation_euler.x = radians((-104, -134, -224, -41)[pose])
+                    swing = (-44, -79, -111, -149, -208, -176, -112, -49)
+                    thrust = (-30, -48, -72, -94, -114, -94, -63, -36)
+                    arms[1].rotation_euler.x = radians((thrust if kind == "spear" else swing)[pose])
                     arms[1].rotation_euler.y += radians(18 * exertion)
+                    legs[1].rotation_euler.x = radians(-16 * exertion)
             elif row == 3:
-                recoil = (0.4, 1.0, .57, .19)[pose]
+                recoil = (.28, .73, 1.0, .86, .65, .47, .30, .14)[pose]
                 torso.rotation_euler = (radians(-26 * recoil), radians(-24 * recoil), 0)
                 head.rotation_euler.x = radians(-16 * recoil)
                 arms[0].rotation_euler.x = radians(-37 * recoil)
             elif row == 4:
-                root.rotation_euler.y = radians(-56 * phase)
-                root.rotation_euler.x = radians(-24 * phase)
+                fall = phase * phase * (3 - 2 * phase)
+                root.rotation_euler.y = radians(-68 * fall)
+                root.rotation_euler.x = radians(-28 * fall)
                 root.location.z = .025 + phase * .14
                 torso.location.z -= .18 * phase
                 arms[1].rotation_euler.x -= radians(52 * phase)
@@ -285,7 +312,7 @@ def bake(source, kind, root):
     camera.rotation_euler = rotation.to_euler()
     camera_data.type = "ORTHO"
     step = 3.42
-    camera_data.ortho_scale = step * ROWS
+    camera_data.ortho_scale = step * max(COLS, ROWS)
     right, up = rotation.col[0], rotation.col[1]
     parts = [piece for piece in root.children_recursive if piece.type == "MESH"]
     for row in range(ROWS):

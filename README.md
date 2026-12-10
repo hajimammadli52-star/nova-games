@@ -16,7 +16,7 @@ adb shell am start -n games.nova.dumanlimani/com.godot.game.GodotAppLauncher
 3. Döyüşdə sağ paneldəki növbə zolağı cari dəstəni və ondan sonra gözlənilən iki gedişi göstərir. Qızılı çərçivə cari dəstəni işarələyir. İlk toxunuş hərəkət yolunu nömrələyir və ya hücumun zərər proqnozunu göstərir. İkinci toxunuş əmri icra edir. Nişangah hücumu, romb sehri, çarpaz nişan isə dağıdıla bilən barrikadanı göstərir. Dəstədə **M** müdafiəni, **Z** zəhəri bildirir. Oxçu qonşuluqdakı düşmən aradan qalxanadək uzağa ata bilmir.
 4. Qələbədən sonra mükafat avtomatik saxlanır. Qamış yayını nəticə ekranından və ya **Qəhrəman** bölməsindən təchiz et. Nəticədə növbəti görüşü seç və ya xəritəyə qayıt. Meşə və sahil qollarını istənilən sırada tamamla. Qala azad olunandan sonra **Mayak keşikçiliyi** qalibiyyətlə bitərsə üçüncü səviyyə və gildiya sınağı açılır. Xəritədə **Kampaniya yolu** açıq nöqtəni `→`, bitirilmiş nöqtəni `✓` və bağlı nöqtəni `○` ilə göstərir. Bağlı nöqtəyə toxunanda tələbi oxuya bilərsən.
 5. **Pauza** və Android-in geri düyməsi döyüş zamanı fasilə verir. **Saxla və çıx** seçəndə oyun növbəti açılışda son saxlanmış vəziyyətdən davam edir. **Geri çəkil** seçimi təsdiqdən sonra döyüşü mükafatsız bitirir. Görüş açıqdırsa, nəticə ekranından yenidən başlada bilərsən.
-6. Döyüş hesabatında növbə sayı, rəqibin itkisi və ordunun hər vahid növü üzrə sağ qalanlar görünür. Köhnə döyüşü tapmaq üçün **Jurnal** bölməsində nəticə filtrindən istifadə et. Qeydi seçib tarixə, mükafata və itkilərə bax, sonra **Döyüşü izlə** düyməsini bas. Təkrarda ilk və son kadra keç, addım-addım bax və ya ×1 və ×2 sürətlə oynat. Meydan kadrları olmayan köhnə qeydlər hadisə jurnalı kimi açılır.
+6. Döyüşdə **Son hücum** paneli vurulan zərəri və itkiləri göstərir. Cavab zərbəsi olduqda onun nəticəsi eyni paneldə ayrıca görünür. Döyüş hesabatında növbə sayı, rəqibin itkisi və ordunun hər vahid növü üzrə sağ qalanlar görünür. Köhnə döyüşü tapmaq üçün **Jurnal** bölməsində nəticə filtrindən istifadə et. Qeydi seçib tarixə, mükafata və itkilərə bax, sonra **Döyüşü izlə** düyməsini bas. Təkrarda ilk və son kadra keç, addım-addım bax və ya ×1 və ×2 sürətlə oynat. Meydan kadrları olmayan köhnə qeydlər hadisə jurnalı kimi açılır.
 7. Xəritədən və ya qaladan **Liman gildiyası**na keç. Üçüncü səviyyədə qəbul döyüşü açılır. Qəbuldan sonra **Gündəlik keşik** və **Bərə müşayiəti** arasından seç. Gündə bir qələbə mükafatı var. Seçimlər saat 00:00 UTC-də yenilənir.
 8. Qala dükanından yay, zireh və nişan al. **Qəhrəman** ekranında hər yuvaya ayrıca əşya tax. Zireh döyüşdə müdafiəni, nişan başlanğıc mananı artırır.
 9. İkinci səviyyədə **Fraksiya və istedadlar** bölməsindən qarnizon və aktiv istedad seç. Qüllədə çağırıla bilən dəstə fraksiyaya görə dəyişir. **Liman poçtu** kampaniya və kubok mərhələlərində yeni məktublar göstərir.
@@ -66,9 +66,17 @@ Oyunda nizəçi, oxçu, quldur, izçi, duman kölgəsi və qala mühafizinin Ble
 blender -b -t 4 -P art/characters/source/build.py
 ```
 
-Hər animasiya şəklinin dörd sütununda ardıcıl kadrlar yerləşir. Sətirlər sakit duruş, hərəkət, hücum, zədə və məğlubiyyət sırası ilə düzülüb. Godot bu şəkilləri oyunla ixrac edir. Blender səhnəsi mənbə arxivindədir.
+Hər animasiya şəklində səkkiz ardıcıl kadr var. Sətirlər sakit duruş, hərəkət, hücum, zədə və məğlubiyyət sırası ilə düzülüb. Nizə, qılınc, yay və duman kölgəsinin hücum pozaları ayrıdır. Godot bu şəkilləri oyunla ixrac edir. Blender səhnəsi mənbə arxivindədir.
 
-Kampaniya brifinqləri və Liman poçtu Rəna, Tural, Leyla, Murad və Aylinin portretini göstərir. Redaktə edilə bilən səhnə `art/characters/source/harbor-story.blend` faylındadır. Portretləri yenidən yığmaq üçün `blender -b -t 4 -P art/characters/source/build_story.py` əmrini icra et.
+Dəstə hərəkətdə nişanlanmış marşrutla gedir. Yaxın döyüş üçün rəqibin qonşu xanasına çatmaq mümkündürsə, ilk toxunuş marşrutu və zərər proqnozunu göstərir. Təsdiqdən sonra dəstə bir növbədə yaxınlaşır və ilk zərbəni vurur. Oxçunun uzaq atışı qanunidirsə, atış seçilir. Cavab zərbəsi sağ qalan hədəfin buna hüququ olduqda gəlir.
+
+Oxun uçuşu və zərbə effekti ayrı göstərilir. Cavab zərbəsinin animasiyası ilk zərbədən sonra başlayır.
+
+Ordu ekranındakı iri planları yenidən yığmaq üçün `blender -b -t 4 -P art/characters/source/build_showcase.py` əmrini icra et.
+
+Kampaniya brifinqləri və Liman poçtu Rəna, Tural, Leyla, Murad və Aylinin portretini göstərir. Liman bazarında tacir Nigar görünür. Redaktə edilə bilən səhnə `art/characters/source/harbor-story.blend` faylındadır. Portretləri yenidən yığmaq üçün `blender -b -t 4 -P art/characters/source/build_story.py` əmrini icra et.
+
+Giriş ekranı geniş liman mənzərəsini göstərir. Sahil və şəhər ekranlarında dalğa səsi fon kimi çalır. Meşə pusqusunun brifinqində Turalın iri portreti və meşə mənzərəsi görünür. Külək və yarpaq səsi meşə döyüşündə daha alçaq səslə davam edir. **Səs** düyməsi fonu və döyüş səslərini söndürür.
 
 Qələbə hesabatında personaj döyüşün nəticəsini danışır. Meşə və sahil qollarında hesabat qalan açarı və ya bileti göstərir. Hər ikisi toplananda qala yolu açılır. Liman qalasının nəticə ekranında kampaniya epiloqu, Mayak keşikçiliyinin və gildiya sınağının nəticələrində isə növbəti addım görünür.
 
@@ -79,6 +87,7 @@ sh tests/run_ui.sh
 sh tests/run_network_ui.sh
 godot --headless --path . -s tests/battle_test.gd
 godot --headless --path . -s tests/character_atlas_test.gd
+godot --headless --path . -s tests/motion_test.gd
 godot --headless --path . -s tests/profile_test.gd
 godot --headless --path . -s tests/room_timeout.gd
 godot --headless --path . -s tests/season_test.gd
@@ -104,3 +113,7 @@ build_dir=$(mktemp -d)
 godot --headless --path . --export-release Web "$build_dir/index.html"
 python3 -m http.server 3000 --directory "$build_dir"
 ```
+
+## Şəkilli oyun kitabı
+
+[0.29.0 üçün PDF bələdçi](docs/Duman-Limani-Oyun-Kitabi-0.29.0.pdf) döyüş qaydalarını, kampaniyanı, personaj modellərini və oyun rejimlərini göstərir.

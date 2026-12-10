@@ -80,6 +80,7 @@ def main():
             watcher.send(kind="watch", battleId=opening["battleId"])
             assert watcher.read()["room"]["state"] == current["state"]
             players = [a, b]
+            saw_approach = False
             while not current["state"]["outcome"]:
                 mover = players[int(current["activeSeat"])]
                 actor = next(u for u in current["state"]["units"] if u["id"] == current["actorId"])
@@ -100,8 +101,15 @@ def main():
                            commandId=f"turn-{rev}", expectedRevision=rev, **action)
                 reply = mover.read()
                 assert reply.get("revision") == rev + 1, reply.get("error",reply)
+                events = reply["events"]
+                if events[0].get("approach"):
+                    assert events[1]["action"] == "attack"
+                    assert events[1]["actor_cell"] == events[0]["to"]
+                    assert events[0]["route"][-1] == events[0]["to"]
+                    saw_approach = True
                 current = a.read()["room"]
                 assert current["state"] == b.read()["room"]["state"] == watcher.read()["room"]["state"]
+            assert saw_approach, "Expected a server-authoritative approach and strike"
             assert current["state"]["outcome"] == "win"
             for player, score in ((a, 1016), (b, 984)):
                 player.send(kind="lobby")

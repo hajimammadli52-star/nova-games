@@ -186,8 +186,16 @@ func draw_battle() -> void:
 			targets[target] = []
 		targets[target].append(move)
 	var route: Array[int] = []
-	if turn and selected_cell >= 0 and targets.get(selected_cell, []).any(func(move): return move.action == "move"):
-		route = Battle.movement_route(state, int(actor.cell), selected_cell)
+	var approach := -1
+	if turn and selected_cell >= 0:
+		for move in targets.get(selected_cell,[]):
+			if move.action == "move":
+				route = Battle.movement_route(state,int(actor.cell),selected_cell)
+			elif move.action == "attack":
+				var hit := Battle.preview(state,move)
+				if hit.has("approach"):
+					route = hit.route
+					approach = int(hit.approach)
 	for cell in Battle.COLS * Battle.ROWS:
 		var tile := BoardTile.new()
 		tile.set_meta("cell", cell)
@@ -201,6 +209,8 @@ func draw_battle() -> void:
 		tile.reachable = turn and targets.has(cell)
 		if tile.reachable:
 			tile.target_action = targets[cell][0].action
+		if cell == approach:
+			tile.target_action = "approach"
 		tile.route_step = route.find(cell) + 1
 		tile.selected_cell = turn and cell == selected_cell
 		var stack := Battle.alive_at(state, cell)
@@ -214,7 +224,8 @@ func draw_battle() -> void:
 		if selected_cell >= 0:
 			for move in targets.get(selected_cell, []):
 				label(forecast(state, move), sidebar, 16, MINT)
-				button(sidebar, title(move.action) + " · Təsdiq et", issue.bind(move))
+				var action := "Yaxınlaş və vur" if approach >= 0 and move.action == "attack" else title(move.action)
+				button(sidebar, action + " · Təsdiq et", issue.bind(move))
 		var actions := HBoxContainer.new()
 		sidebar.add_child(actions)
 		for move in targets.get(-1, []):
@@ -236,6 +247,8 @@ func forecast(state: Dictionary, move: Dictionary) -> String:
 	match move.action:
 		"attack":
 			var info := "%d–%d zərər · %d xana" % [preview.min, preview.max, preview.distance]
+			if preview.has("approach"):
+				info = "%d xana get və vur · %d–%d zərər" % [preview.route.size(),preview.min,preview.max]
 			if preview.ranged:
 				info += " · 1 atış"
 				if preview.reduced:
@@ -538,10 +551,14 @@ func receive(msg: Dictionary):
 
 func present_events(events: Array, tiles: Dictionary) -> void:
 	await get_tree().process_frame
-	if tiles.is_empty() or not is_instance_valid(tiles.get(0)) or tiles.get(0) != board_tiles.get(0):
-		return
-	for entry in events:
+	for index in events.size():
+		if tiles.is_empty() or not is_instance_valid(tiles.get(0)) or tiles.get(0) != board_tiles.get(0):
+			return
+		var entry: Dictionary = events[index]
 		BoardTile.present_event(tiles, entry)
+		var gap := BoardTile.presentation_gap(entry)
+		if gap > 0.0 and index + 1 < events.size():
+			await get_tree().create_timer(gap).timeout
 
 func _process(_dt):
 	update_clock()

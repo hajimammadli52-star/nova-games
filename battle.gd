@@ -155,6 +155,24 @@ static func deploy(b: Dictionary, id: int, cell: int) -> bool:
 	unit.cell = cell
 	return true
 
+static func _can_shoot(b: Dictionary, unit: Dictionary) -> bool:
+	if unit.shots <= 0:
+		return false
+	for rival in b.units:
+		if rival.hp > 0 and rival.team != unit.team and distance(unit.cell,rival.cell) == 1:
+			return false
+	return true
+
+static func _melee_position(cost: Dictionary, target: int, stride: int) -> int:
+	var best := -1
+	var shortest := stride + 1
+	for cell in neighbors(target):
+		var steps := int(cost.get(cell,stride + 1))
+		if steps < shortest or (best >= 0 and steps == shortest and cell < best):
+			best = cell
+			shortest = steps
+	return best
+
 static func legal(b:Dictionary) -> Array:
 	var u = active(b)
 	if u.is_empty():
@@ -163,12 +181,10 @@ static func legal(b:Dictionary) -> Array:
 	if not u.waiting:
 		cmds.append(WAIT.duplicate())
 	var cost = paths(b,u.cell)
-	var pinned = false
-	for v in b.units:
-		if v.hp > 0 and v.team != u.team and distance(u.cell,v.cell) == 1:
-			pinned = true
+	var can_shoot := _can_shoot(b,u)
+	var stride := int(DEFINITIONS.data[u.type].speed)
 	for c in COLS*ROWS:
-		if c != int(u.cell) and cost.get(c,999) <= DEFINITIONS.data[u.type].speed:
+		if c != int(u.cell) and cost.get(c,999) <= stride:
 			cmds.append({"action":"move","target":c})
 		var target = alive_at(b,c)
 		if b.walls.has(str(c)):
@@ -179,7 +195,7 @@ static func legal(b:Dictionary) -> Array:
 				cmds.append({"action":"siege","target":c})
 		if target.is_empty() or target.team == u.team:
 			continue
-		if distance(c,u.cell) == 1 or (u.shots > 0 and not pinned):
+		if can_shoot or _melee_position(cost,c,stride) >= 0:
 			cmds.append({"action":"attack","target":c})
 		if b.mana.get(str(int(u.owner)),0) >= SPELL_COST:
 			cmds.append({"action":"spell","target":c})
@@ -212,22 +228,33 @@ static func preview(b:Dictionary,cmd:Dictionary) -> Dictionary:
 	match cmd.action:
 		"attack":
 			var target = alive_at(b, target_cell)
-			if target.is_empty():
+			if target.is_empty() or target.team == attacker.team:
 				return {}
-			var hit = attack_range(attacker, target, b.bow_bonus)
+			var ranged: bool = result.distance > 1 and _can_shoot(b,attacker)
+			var origin := int(attacker.cell)
+			var position := origin
+			if not ranged and result.distance > 1:
+				position = _melee_position(paths(b,origin),target_cell,int(DEFINITIONS.data[attacker.type].speed))
+				if position < 0:
+					return {}
+			var striker: Dictionary = attacker.duplicate()
+			striker.cell = position
+			striker.guard = false
+			var hit = attack_range(striker, target, b.bow_bonus)
 			result.min = hit.x
 			result.max = hit.y
-			result.ranged = result.distance > 1
-			result.reduced = result.distance > FULL_SHOT_RANGE
+			result.ranged = ranged
+			result.distance = distance(position,target_cell)
+			result.reduced = ranged and result.distance > FULL_SHOT_RANGE
+			if position != origin:
+				result.approach = position
+				result.route = movement_route(b,origin,position)
 			result.counter_min = 0
 			result.counter_max = 0
 			if not result.ranged and target.counter:
-				# Attacking clears any previous guard on the actor before the reply.
-				var exposed = attacker.duplicate()
-				exposed.guard = false
 				var bases = DEFINITIONS.data[target.type].base
-				result.counter_min = counter_damage(target, exposed, hit.y, int(bases[0]))
-				result.counter_max = counter_damage(target, exposed, hit.x, int(bases[1]))
+				result.counter_min = counter_damage(target, striker, hit.y, int(bases[0]))
+				result.counter_max = counter_damage(target, striker, hit.x, int(bases[1]))
 		"move":
 			result.distance = paths(b, attacker.cell).get(target_cell, -1)
 		"spell":
@@ -239,6 +266,15 @@ static func preview(b:Dictionary,cmd:Dictionary) -> Dictionary:
 			result.wall_hp = int(b.walls.get(str(target_cell), 0))
 			result.max = 2 if cmd.action == "siege" else 1
 	return result
+
+static func _move_stack(b: Dictionary, unit: Dictionary, cell: int, approach: bool = false) -> void:
+	var origin := int(unit.cell)
+	var route := movement_route(b,origin,cell)
+	unit.cell = cell
+	var detail := {"actor":unit.id,"from":origin,"to":cell,"route":route}
+	if approach:
+		detail.approach = true
+	event(b,"move","%s · %d → %d" % [DEFINITIONS.data[unit.type].label,origin,cell],detail)
 
 ## Only local encounters store frames. Network clients keep their existing event payloads.
 static func start_replay(b: Dictionary) -> void:
@@ -324,16 +360,17 @@ static func apply(b:Dictionary,cmd:Dictionary) -> bool:
 	u.guard = cmd.action == "defend"
 	match cmd.action:
 		"attack":
-			var melee = distance(u.cell,c)==1
-			if not melee: u.shots -= 1
+			var move := preview(b,normalized)
+			if move.has("approach"):
+				_move_stack(b,u,int(move.approach),true)
+			if move.ranged:
+				u.shots -= 1
 			strike(b,u,target,false)
-			if melee and target.hp > 0 and target.counter:
+			if not move.ranged and target.hp > 0 and target.counter:
 				target.counter = false
 				strike(b,target,u,true)
 		"move":
-			var previous_cell: int = u.cell
-			u.cell = c
-			event(b,"move","%s · %d → %d" % [DEFINITIONS.data[u.type].label,previous_cell,c],{"actor":u.id,"from":previous_cell,"to":c})
+			_move_stack(b,u,c)
 		"spell":
 			b.mana[str(int(u.owner))] -= SPELL_COST
 			target.poison = POISON_TICKS
@@ -386,11 +423,11 @@ static func ai(b:Dictionary) -> Dictionary:
 				best_spell_damage = spell_damage
 				best_spell = cmd
 			continue
-		var forecast = attack_range(u, target, b.bow_bonus)
-		var lethal: bool = forecast.y >= target.hp
-		if (lethal and not best_lethal) or (lethal == best_lethal and forecast.y > best_damage):
+		var forecast := preview(b,cmd)
+		var lethal: bool = forecast.max >= target.hp
+		if (lethal and not best_lethal) or (lethal == best_lethal and forecast.max > best_damage):
 			best_lethal = lethal
-			best_damage = forecast.y
+			best_damage = forecast.max
 			chosen = cmd
 
 	if not chosen.is_empty():

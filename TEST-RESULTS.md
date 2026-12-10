@@ -277,3 +277,32 @@ PDF-in bazar bölməsi əsasında oyunçular ağac və filiz üçün sabit qiym�
 - İlk ovda oxçu nizəçidən əvvəl görünür. Atışdan sonra zolaq yeni sıraya keçir, yarımçıq döyüş açıldıqda yenidən hesablanır. Mühərrik sınağı məğlub dəstənin siyahıdan çıxmasını və növbə proqnozunun döyüş vəziyyətini dəyişməməsini təsdiqlədi.
 - Hər iki kampaniya marşrutu, 46 mühərrik yoxlaması, profil və bərpa, 120 animasiya kadrı, şəbəkə interfeysi, TCP dueli və dörd müştərili 2v2 sınaqları keçdi. Meşə marşrutu 720×405 ölçüdə sınaqdan keçirildi. APK-da ARM64 və x86-64 kitabxanaları, v2 və v3 imzaları təsdiqləndi.
 - Android 11 x86-64 emulyatorunda yeniləmə profilin və ehtiyat nüsxənin SHA-256 dəyərlərini qorudu. Sahil gözətçisində müttəfiq oxçu ilk oynadı. Hədəfə ilk toxunuş profilə əmr yazmadı, ikinci toxunuş bir ox sərf etdi. Rəqib gedişindən sonra zolaqda nizəçi önə keçdi. Tətbiq bağlanıb açıldıqda növbə və profil bərpa olundu. Profil faylı bayt səviyyəsində eyni idi. Android kadrları `android-024-initiative.png`, `android-024-next-initiative.png` və `android-024-reopened-initiative.png` fayllarındadır.
+
+## 0.25.0 · Yerli Android sınaq yığımı
+
+- **Son hücum** paneli PDF-in 8-ci səhifəsinə uyğun olaraq hücumçunu, hədəfi, zərəri və itkini göstərir. Cavab zərbəsi varsa eyni paneldə ayrıca sətirdə verilir. Panel saxlanmış döyüş hadisələrindən bərpa olunur.
+- Hər iki kampaniya marşrutu və 46 mühərrik yoxlaması keçdi. İlk uzaq atışın cavab zərbəsi yaratmadığı və son hücumun yarımçıq döyüşdən bərpa olunduğu yoxlandı. 720×405 sınağında nizəçinin hücumu və duman kölgəsinin cavab zərbəsi eyni paneldə göstərildi. Kadr `combat-025-exchange.png` faylındadır.
+- 0.25.0 APK-nın v2 və v3 imzaları təsdiqləndi. Paket ARM64 və x86-64 kitabxanalarını daşıyır. Android 11 emulyatorunda yeniləmə profilin və ehtiyat nüsxənin SHA-256 dəyərlərini qorudu. Sahil gözətçisi üçün saxlanmış üçüncü növbə açıldı və son ox zərbəsi paneldə göründü. Profil əvvəlki versiyanın saxlanmış faylı ilə bayt səviyyəsində eyni idi. Kadr `android-025-damage-report.png` faylındadır.
+
+## 0.26.0 · Limanın görünüşü və personajlar
+
+- Giriş ekranında geniş liman mənzərəsi və yığcam forma yoxlandı. 720×405 ölçüdə ordu ekranı altı Blender modelinin yeni iri planlarından istifadə edir. Bazarda Nigarın modeli və alış düymələri görünür.
+- Meşə və sahil sıralı kampaniya yoxlamaları keçdi. 120 döyüş animasiyası kadrı, 46 mühərrik yoxlaması, fon səsinin dövr etməsi və ilk döyüş başlamazdan əvvəl dayanması yoxlandı. Android paketinin imzası və yeni media faylları təsdiqləndi.
+
+## 0.27.0 · Meşə pusqusu
+
+- Meşə brifinqində panorama və Turalın yenilənmiş portreti görünür. Dəstələri yerləşdirmək üçün düymə və mini xəritə sağ paneldədir. Döyüşdə xananın əsas rəngi meşəyə uyğun dəyişir. Brifinq, meydan və qələbə ekranı 720×405 ölçüdə çəkildi.
+- Meşə küləyi brifinqdən döyüşə və nəticəyə keçir. Döyüş zamanı səsin səviyyəsi aşağı düşür. Xəritəyə qayıdanda liman səsi bərpa olunur. Sahil brifinqində liman səsi yoxlandı.
+- Hər iki kampaniya sırası, 46 mühərrik yoxlaması və 120 animasiya kadrı keçdi. 0.27.0 APK-nın v2 və v3 imzaları, ARM64 və x86-64 kitabxanaları, yeni panorama, səs və portret resursları təsdiqləndi.
+
+## 0.28.0 · Modellər və döyüş animasiyası
+
+- Altı Blender vahidi üçün səkkiz kadrdan ibarət beş animasiya sətri ixrac edildi. 240 kadrın hər birinin dolu olduğu, eyni poza içində fərqli olduğu və şəkil sərhədlərinə daşmadığı yoxlandı.
+- 960×540 döyüş sınağında ox aşağı istiqamətdə digər xanaların üstündən uçdu və zərbə yalnız hədəfə çatdıqda göründü. Yaxın hücum və cavab zərbəsi ayrı vaxtda göründü. Dəstə maneəni nişanlanmış yol üzrə dolandı. Marşrutu olmayan köhnə hərəkət qeydi də animasiya ilə açıldı.
+- Hər iki kampaniya marşrutu, 46 mühərrik yoxlaması və yerli şəbəkə interfeysi sınağı keçdi. Godot 0.27.0-da da görünən sınaqdan çıxış resurs xəbərdarlığını yazdı. Android paketinin v2 və v3 imzası, ARM64 və x86-64 kitabxanaları yoxlandı. Bu yığımın döyüş animasiyaları Godot-da sınaqdan keçirildi.
+
+## 0.29.0 · Yaxınlaş və vur
+
+- Toxunuş sınağında ilk seçim maneənin ətrafındakı dörd xananı nömrələdi və mümkün zərəri göstərdi. Təsdiq dəstəni seçilmiş boş xanaya apardı və ilk zərbəni eyni növbədə vurdu. Cavab zərbəsi sonra göstərildi. Nəticə bir reviziya ilə saxlandı və təkrar baxışda hərəkət və hücum ayrı hadisələrdir.
+- Hər iki kampaniya marşrutu və 54 mühərrik yoxlaması keçdi. Sınaqlar hərəkət həddinin sərhədini, bağlı qonşu xanaları, AI-nın eyni əmri seçməsini və oxçunun uzaq atış qaydasını yoxladı.
+- Yerli TCP duelində server yaxınlaşma marşrutunu və zərbəni bir əmrdə qəbul etdi. Müştərilər və tamaşaçı eyni vəziyyəti aldı. Dörd müştərili 2v2 və şəbəkə interfeysi sınaqları keçdi. 0.29.0 APK-nın v2 və v3 imzaları və hər iki Android arxitekturası təsdiqləndi.

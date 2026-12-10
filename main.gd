@@ -11,7 +11,11 @@ const STORY_PORTRAITS := {
 	"ferrier": preload("res://art/characters/story_ferrier.png"),
 	"engineer": preload("res://art/characters/story_engineer.png"),
 	"keeper": preload("res://art/characters/story_keeper.png"),
+	"merchant": preload("res://art/characters/story_merchant.png"),
 }
+const HARBOR_BACKDROP := "res://art/duman_harbor.webp"
+const FOREST_BACKDROP := "res://art/forest_ambush.webp"
+const HARBOR_SCREENS := ["welcome","map","encounter","result","guild_hall","castle","army","market","harbor_work"]
 const INK = Color("#101f28")
 const PANEL = Color("#192f38")
 const LINE = Color("#41595c")
@@ -33,6 +37,7 @@ var paused = false
 var auto_battle := false
 var confirming_retreat := false
 var showing_finish = false
+var automated_delay := .42
 var muted = false
 var replay_index = 0
 var replay_speed = 1
@@ -188,12 +193,15 @@ func row(parent,gap=8):
 	parent.add_child(c)
 	return c
 
-func card(parent, weight=1.0):
+func card(parent, weight=1.0, scrollable=true):
 	var c = PanelContainer.new()
 	c.size_flags_horizontal = SIZE_EXPAND_FILL
 	c.size_flags_stretch_ratio = weight
 	c.add_theme_stylebox_override("panel",box(Color("#172c34ed"),LINE,12,15))
 	parent.add_child(c)
+	if not scrollable:
+		c.size_flags_vertical = SIZE_SHRINK_CENTER
+		return vbox(c,8)
 	var sc = ScrollContainer.new()
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	c.add_child(sc)
@@ -205,10 +213,21 @@ func title(p, small, heading):
 	label(p,small.to_upper(),13,MINT)
 	label(p,heading,28,TEXT,true)
 
+func is_forest_scene() -> bool:
+	match page:
+		"encounter": return node_id == "forest"
+		"battle": return store.state.battle.get("node_id") == "forest"
+		"result": return store.state.result.get("node") == "forest"
+	return false
+
 func render():
 	job_clock = null
 	scene_epoch += 1
 	tile_nodes.clear()
+	var forest := is_forest_scene()
+	if sound:
+		var track := "forest" if forest else ("harbor" if page in HARBOR_SCREENS else "")
+		sound.set_ambience(track,-8.0 if page == "battle" else 0.0)
 	for c in get_children():
 		if c != sound:
 			remove_child(c)
@@ -217,12 +236,15 @@ func render():
 	base.color = INK
 	add_child(base)
 	base.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	if ResourceLoader.exists("res://art/harbor.png") and page in ["welcome","map","encounter","result","guild_hall"]:
+	if page in HARBOR_SCREENS or forest:
 		var art = TextureRect.new()
-		art.texture = load("res://art/harbor.png")
+		var backdrop := FOREST_BACKDROP if forest else HARBOR_BACKDROP
+		art.name = "LocationBackdrop"
+		art.texture = load(backdrop if ResourceLoader.exists(backdrop) else "res://art/harbor.png")
 		art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-		art.modulate = Color(0.77,0.83,0.85,0.92)
+		art.modulate = Color.WHITE if page == "welcome" else Color(0.69,0.77,0.79)
+		art.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		base.add_child(art)
 		art.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	var frame = MarginContainer.new()
@@ -269,12 +291,12 @@ func toggle_sound():
 	render()
 
 func welcome():
-	var c = card(body,0.85)
+	var c = card(body,0.72,false)
 	var space = Control.new()
 	space.size_flags_horizontal = SIZE_EXPAND_FILL
 	body.add_child(space)
-	title(c,"Növbəli taktiki RPG","Duman limanı")
-	label(c,"Sahil qalasına çatdın. Limana gedən cığırı quldurlar tutub. Qarnizonu topla və ilk ova çıx.",19,TEXT,true)
+	var heading: Label = label(c,"Duman Limanı",38,GOLD,true)
+	heading.custom_minimum_size.y = 65
 	label(c,"Qəhrəmanın adı",16,MINT)
 	var name_field = LineEdit.new()
 	name_field.name = "HeroName"
@@ -394,15 +416,20 @@ func encounter():
 	var preview := build_encounter(encounter_data, 1)
 	var briefing = card(body)
 	title(briefing,"Xəritə nöqtəsi",encounter_data.name)
-	story_dialogue(briefing,encounter_data.get("speaker", ""),encounter_data.dialogue,17,Vector2(78, 86))
-	label(briefing,"Meydan",17,GOLD)
-	var board := BriefingBoard.new()
-	board.name = "BriefingBoard"
-	board.layout = preview
-	board.custom_minimum_size.y = 176
-	board.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	briefing.add_child(board)
-	label(briefing,"● Müttəfiq  ·  ◆ Rəqib  ·  × Maneə  ·  ▣ Barrikada",14,MUTED,true)
+	var forest: bool = node_id == "forest"
+	if forest:
+		var vista := TextureRect.new()
+		vista.name = "ForestVista"
+		vista.texture = load(FOREST_BACKDROP)
+		vista.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		vista.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		vista.custom_minimum_size.y = 190
+		vista.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		briefing.add_child(vista)
+	var portrait_size := Vector2(108,106) if forest else Vector2(78,86)
+	story_dialogue(briefing,encounter_data.get("speaker", ""),encounter_data.dialogue,17,portrait_size)
+	if not forest:
+		show_briefing_board(briefing,preview)
 
 	var info = card(body)
 	title(info,"Kəşfiyyat","Döyüşə hazırlıq")
@@ -414,6 +441,8 @@ func encounter():
 	var back_label: String = {"guild":"Gildiyaya qayıt","daily":"Gildiyaya qayıt","tournament":"Kuboka qayıt"}.get(encounter_data.mode,"Xəritəyə qayıt")
 	btn(navigation,"Dəstələri yerləşdir","encounter_start",start_encounter,true,not requirement.is_empty()).size_flags_horizontal = SIZE_EXPAND_FILL
 	btn(navigation,back_label,"back",leave_encounter).size_flags_horizontal = SIZE_EXPAND_FILL
+	if forest:
+		show_briefing_board(info,preview)
 	if node_id == "season":
 		var progress: Dictionary = store.state.season
 		label(info,"Tədbir səviyyəsi %d · %d xal · ən yaxşı %d" % [progress.level, progress.points, progress.best],16,TEXT,true)
@@ -425,6 +454,16 @@ func encounter():
 		label(info,details,16,MUTED,true)
 	briefing_roster(info,preview,"Müttəfiq dəstələr",0,MINT)
 	briefing_roster(info,preview,"Düşmən dəstələri",1,ENEMY_TONE)
+
+func show_briefing_board(panel: VBoxContainer, preview: Dictionary) -> void:
+	label(panel,"Meydan",17,GOLD)
+	var board := BriefingBoard.new()
+	board.name = "BriefingBoard"
+	board.layout = preview
+	board.custom_minimum_size.y = 176
+	board.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.add_child(board)
+	label(panel,"● Müttəfiq  ·  ◆ Rəqib  ·  × Maneə  ·  ▣ Barrikada",14,MUTED,true)
 
 func briefing_roster(parent: VBoxContainer, preview: Dictionary, heading: String, team: int, tone: Color) -> void:
 	label(parent,heading,17,tone)
@@ -586,7 +625,7 @@ func harbor_work() -> void:
 
 func market() -> void:
 	var goods = card(body)
-	title(goods,"Liman","Bazar")
+	label(goods,"Liman bazarı",28,TEXT,true)
 	var materials: Dictionary = Profile.WORLD.data.harbor_economy.materials
 	var details = card(body)
 	if not market_order.is_empty():
@@ -596,7 +635,21 @@ func market() -> void:
 		btn(details,"Təsdiqlə","market_confirm",confirm_market_order.bind(market_order.id),true)
 		btn(details,"Ləğv et","market_cancel",cancel_market_order)
 	else:
-		title(details,"Sifariş","Miqdar")
+		var merchant: Dictionary = StoryCast.data.merchant
+		var counter = row(details,6)
+		var portrait := TextureRect.new()
+		portrait.texture = STORY_PORTRAITS.merchant
+		portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		portrait.custom_minimum_size = Vector2(152,144)
+		portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		portrait.name = "HarborMerchant"
+		counter.add_child(portrait)
+		var identity = vbox(counter,2)
+		identity.size_flags_horizontal = SIZE_EXPAND_FILL
+		identity.size_flags_vertical = SIZE_SHRINK_CENTER
+		label(identity,merchant.name,26,GOLD,true)
+		label(identity,merchant.role,15,MINT,true)
 		var amounts = OptionButton.new()
 		amounts.custom_minimum_size.y = 40
 		for amount in MARKET_QUANTITIES:
@@ -659,20 +712,23 @@ func army():
 	slot = clampi(slot,0,maxi(0,stacks.size()-1))
 	for i in stacks.size():
 		var s = stacks[i]
-		btn(c,"%02d     %s   × %d"%[i+1,UNIT.get(s.type,s.type),s.count],"slot_%d"%i,pick_slot.bind(i),slot==i)
+		btn(c,"%s ×%d" % [UNIT.get(s.type,s.type),s.count],"slot_%d"%i,pick_slot.bind(i),slot==i)
 	var d = card(body)
 	title(d,"%d / 7 dəstə"%stacks.size(), str(Rules.DEFINITIONS.data[stacks[slot].type].label) if not stacks.is_empty() else "Sıralanma")
 	if not stacks.is_empty():
 		var stack: Dictionary = stacks[slot]
 		var definition: Dictionary = Rules.DEFINITIONS.data[stack.type]
 		var details = row(d, 10)
-		var texture := Tile.portrait(stack.type)
+		var model_path := "res://art/characters/showcase_%s.png" % stack.type
+		var texture: Texture2D = load(model_path) if ResourceLoader.exists(model_path) else Tile.portrait(stack.type)
 		if texture != null:
 			var portrait := TextureRect.new()
 			portrait.texture = texture
 			portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			portrait.custom_minimum_size = Vector2(52, 52)
+			portrait.custom_minimum_size = Vector2(136,122)
+			portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			portrait.name = "ArmyShowcase"
 			details.add_child(portrait)
 		var stats = vbox(details, 3)
 		stats.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -842,6 +898,7 @@ func battle_screen():
 			draw_board(b, {}, false, {}, false)
 			var summary = card(body)
 			title(summary, "Döyüş", "Son zərbə")
+			show_last_exchange(summary,b.events)
 		else:
 			call_deferred("resolve_battle")
 		return
@@ -854,7 +911,11 @@ func battle_screen():
 		for action in Rules.legal(b):
 			if action.target >= 0 and (action.action == "spell") == spell_mode:
 				targets[int(action.target)] = action.action
-	draw_board(b, u, deployment, targets, true)
+	var attack_preview: Dictionary = Rules.preview(b,{"action":"attack","target":selected}) if targets.get(selected) == "attack" else {}
+	var approaching: bool = attack_preview.has("approach")
+	if approaching:
+		targets[selected] = "charge"
+	draw_board(b, u, deployment, targets, true,attack_preview.get("route",[]),int(attack_preview.get("approach",-1)))
 	var c=card(body)
 	if paused:
 		if confirming_retreat:
@@ -891,6 +952,10 @@ func battle_screen():
 		if not effects.is_empty():
 			label(c, " / ".join(effects),15,MINT,true)
 		initiative_strip(c,b)
+		if approaching:
+			label(c,notice,16,GOLD,true)
+		else:
+			show_last_exchange(c,b.events)
 		btn(c,"Əl ilə idarə et" if auto_battle else "Avtomatik döyüş","auto_battle",toggle_auto_battle,auto_battle)
 		if u.team==0 and not auto_battle:
 			if b.get("siege_charges", 0) > 0:
@@ -901,11 +966,30 @@ func battle_screen():
 				btn(c,"Duman sehri · %d mana" % Rules.SPELL_COST,"spell",func():spell_mode=not spell_mode;selected=-1;render(),spell_mode)
 		else:
 			label(c,"Ordu avtomatik oynayır…" if u.team == 0 else "Rəqib hərəkət edir…",17,GOLD)
-			automated_turn.call_deferred(scene_epoch)
+			automated_turn.call_deferred(scene_epoch,automated_delay)
 	btn(c,"Pauza","pause",back)
-	if notice!="": label(c,notice,16,GOLD,true)
-	elif not deployment and u.team==0 and not auto_battle: label(c,"Bir toxunuş: baxış. İkinci toxunuş: təsdiq.",15,MUTED,true)
-	if not b.events.is_empty(): label(c,b.events.back().text,15,MUTED,true)
+	if not approaching and notice != "": label(c,notice,16,GOLD,true)
+	elif notice.is_empty() and not deployment and u.team==0 and not auto_battle: label(c,"Bir toxunuş: baxış. İkinci toxunuş: təsdiq.",15,MUTED,true)
+	if not b.events.is_empty() and b.events.back().action not in ["attack","counter"]:
+		label(c,b.events.back().text,15,MUTED,true)
+
+func show_last_exchange(panel: VBoxContainer, events: Array) -> void:
+	for i in range(events.size() - 1,-1,-1):
+		var attack: Dictionary = events[i]
+		if attack.action != "attack":
+			continue
+		var exchange := PanelContainer.new()
+		exchange.set_meta("combat_exchange",int(attack.seq))
+		exchange.add_theme_stylebox_override("panel",box(PANEL,LINE,6,6))
+		panel.add_child(exchange)
+		var details: VBoxContainer = vbox(exchange,2)
+		label(details,"Son hücum",13,GOLD)
+		label(details,attack.text,15,TEXT,true)
+		if i + 1 < events.size():
+			var response: Dictionary = events[i + 1]
+			if response.action == "counter" and response.actor == attack.target and response.target == attack.actor:
+				label(details,"Cavab · " + str(response.text).trim_suffix(" (cavab)"),15,ENEMY_TONE,true)
+		return
 
 func initiative_strip(panel: VBoxContainer, b: Dictionary) -> void:
 	var strip := HBoxContainer.new()
@@ -995,7 +1079,8 @@ func on_deployment_cell(b: Dictionary, cell: int) -> void:
 		notice = "Əvvəl öz dəstəni seç." if active.is_empty() else "İşarələnmiş xanalardan birini seç."
 	render()
 
-func draw_board(b: Dictionary, u: Dictionary, deployment: bool, targets: Dictionary, interactive: bool) -> void:
+func draw_board(b: Dictionary, u: Dictionary, deployment: bool, targets: Dictionary, interactive: bool,
+		approach_route: Array = [], approach_cell: int = -1) -> void:
 	var grid=GridContainer.new()
 	grid.columns=Rules.COLS
 	grid.size_flags_horizontal=SIZE_EXPAND_FILL
@@ -1003,12 +1088,14 @@ func draw_board(b: Dictionary, u: Dictionary, deployment: bool, targets: Diction
 	grid.add_theme_constant_override("h_separation",1)
 	grid.add_theme_constant_override("v_separation",1)
 	body.add_child(grid)
-	var route: Array[int] = []
+	var route: Array = approach_route
 	if targets.get(selected) == "move":
 		route = Rules.movement_route(b, int(u.cell), selected)
+	var forest: bool = page == "battle" and b.get("node_id") == "forest"
 	for cell in Rules.ROWS * Rules.COLS:
 		var t=Tile.new()
 		t.speed = float(replay_speed) if page == "replay" else 1.0
+		t.forest = forest
 		t.set_meta("action_id","cell_%d"%cell)
 		tile_nodes[cell]=t
 		t.size_flags_horizontal=SIZE_EXPAND_FILL
@@ -1021,6 +1108,8 @@ func draw_board(b: Dictionary, u: Dictionary, deployment: bool, targets: Diction
 		t.deployment=deployment and cell%10<2
 		t.reachable=targets.has(cell)
 		t.target_action = targets.get(cell, "")
+		if cell == approach_cell:
+			t.target_action = "approach"
 		t.route_step = route.find(cell) + 1
 		t.selected_cell=interactive and selected==cell
 		var stack=Rules.alive_at(b,cell)
@@ -1032,12 +1121,17 @@ func draw_board(b: Dictionary, u: Dictionary, deployment: bool, targets: Diction
 		else:
 			t.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
-func animate_event(entry: Dictionary) -> void:
+func animate_events(events: Array) -> void:
 	var epoch = scene_epoch
 	await get_tree().process_frame
-	if epoch != scene_epoch:
-		return
-	Tile.present_event(tile_nodes, entry)
+	for index in events.size():
+		if epoch != scene_epoch:
+			return
+		var entry: Dictionary = events[index]
+		Tile.present_event(tile_nodes,entry)
+		var gap := Tile.presentation_gap(entry)
+		if gap > 0.0 and index + 1 < events.size():
+			await get_tree().create_timer(gap).timeout
 
 func activate_battle():
 	var b = store.state.battle.duplicate(true)
@@ -1076,6 +1170,8 @@ func on_cell(cell):
 		match command.action:
 			"attack":
 				notice = "Zərər %d–%d" % [p.min, p.max]
+				if p.has("approach"):
+					notice = "%d xana get və vur · " % p.route.size() + notice
 				if p.ranged:
 					notice += " · %d xana · 1 atış" % p.distance
 				if p.reduced:
@@ -1099,8 +1195,8 @@ func toggle_auto_battle() -> void:
 	notice = ""
 	render()
 
-func automated_turn(epoch):
-	await get_tree().create_timer(.42).timeout
+func automated_turn(epoch, delay: float):
+	await get_tree().create_timer(delay).timeout
 	if scene_epoch!=epoch or paused or page!="battle": return
 	var b=store.state.battle
 	var active=Rules.active(b)
@@ -1115,16 +1211,20 @@ func perform_cmd(cmd):
 		notice = store.last_error
 		render()
 		return
-	if sound: sound.play_events(b.events.slice(first_event))
+	var recent: Array = b.events.slice(first_event)
+	var visible_time := 0.0
+	for entry in recent:
+		visible_time += Tile.presentation_gap(entry)
+	automated_delay = maxf(.42,visible_time + .21)
+	if sound: sound.play_events(recent)
 	selected=-1
 	spell_mode=false
 	notice=""
 	showing_finish = b.outcome != ""
 	render()
-	for idx in range(first_event, b.events.size()):
-		animate_event(b.events[idx])
+	animate_events(recent)
 	if showing_finish:
-		await get_tree().create_timer(0.44).timeout
+		await get_tree().create_timer(maxf(.55,visible_time + .36)).timeout
 		showing_finish = false
 		resolve_battle()
 
@@ -1376,8 +1476,8 @@ func seek_replay(direction: int) -> void:
 		replay_running = false
 	render()
 	if direction > 0 and not replay_events.is_empty():
-		animate_event(replay_events[replay_index])
-		if sound: sound.play_events([replay_events[replay_index]])
+		animate_events([replay_events[replay_index]])
+		if sound: sound.play_events([replay_events[replay_index]],float(replay_speed))
 
 func jump_replay(index: int) -> void:
 	replay_running = false

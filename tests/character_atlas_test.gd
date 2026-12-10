@@ -27,7 +27,7 @@ func verify() -> void:
 					return
 				frames[hash(sprite.get_data())] = true
 				checked += 1
-			if frames.size() < 3:
+			if frames.size() != Tile.POSE_FRAMES:
 				fail("Animation frames repeat for %s at pose %s" % [kind, pose])
 				return
 	print("PASS ", checked, " character frames, all playable unit portraits and transparent padding")

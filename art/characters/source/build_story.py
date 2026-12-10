@@ -21,6 +21,7 @@ CAST = {
     "ferrier": ("Leyla", "#af7055", "#326b80", "#183f53", "#412d36"),
     "engineer": ("Murad", "#cf9b74", "#7e5136", "#493933", "#72594c"),
     "keeper": ("Aylin", "#815542", "#6a587f", "#353050", "#252032"),
+    "merchant": ("Nigar", "#a76c50", "#823e49", "#472a43", "#28252b"),
 }
 
 
@@ -57,6 +58,14 @@ def make(role, values, x):
         shaft("Oak staff",root,(.67,-.08,.12),(.82,.03,1.93),.055,"#92673c",.04)
         shaft("Staff twig",root,(.80,.01,1.68),(.96,.09,1.88),.037,"#92673c",.01)
         orb("Leaf clasp",root,(-.26,-.54,.96),(.11,.047,.07),"#a9c67b",2)
+        strap = block("Trail satchel strap",root,(.09,-.532,.60),(.075,.046,.76),"#a37444")
+        strap.rotation_euler.y = radians(-31)
+        pouch = block("Field satchel",root,(-.30,-.46,.31),(.35,.22,.30),"#704736")
+        pouch.rotation_euler.y = radians(-9)
+        block("Satchel clasp",root,(-.30,-.586,.32),(.07,.031,.066),GOLD)
+        for offset in (-.09,.09):
+            shaft("Fletched trail marker",root,(.49+offset,.24,.57),(.60+offset,.33,1.59),.022,"#ac8361")
+            shaft("Feather",root,(.59+offset,.32,1.43),(.60+offset,.33,1.60),.048,"#c7b88e",.012,5)
     elif role == "ferrier":
         orb("Sailcloth cap",root,(0,.007,1.857),(.45,.35,.279),coat,2)
         orb("Cap brim",root,(0,-.26,1.759),(.42,.285,.058),"#dbbb94",2)
@@ -76,7 +85,7 @@ def make(role, values, x):
         shaft("Metal hammer handle",root,(.56,-.20,.24),(.82,-.16,1.42),.048,trim)
         tool=block("Rivet hammer",root,(.80,-.15,1.40),(.37,.225,.19),STEEL)
         tool.rotation_euler.y=radians(-16)
-    else:
+    elif role == "keeper":
         orb("Lighthouse hood",root,(0,.099,1.834),(.465,.374,.414),trim,2)
         shaft("Violet cowl",root,(-.43,-.28,1.114),(.43,-.28,1.114),.154,coat,.154)
         orb("Hood brooch",root,(0,-.446,1.093),(.087,.061,.084),GOLD,2)
@@ -85,6 +94,20 @@ def make(role, values, x):
             shaft("Lantern rim",root,(.635,-.394,z),(.635,-.394,z+.053),.17,GOLD,.16,8)
         for dx,dy in ((-.13,0),(.13,0),(0,-.12),(0,.12)):
             shaft("Lantern cage",root,(.635+dx,-.394+dy,.50),(.635+dx,-.394+dy,.91),.017,trim)
+    elif role == "merchant":
+        orb("Silk head wrap", root, (0,.065,1.88), (.46,.40,.32), coat, 2)
+        shaft("Embroidered wrap",root,(-.40,-.22,1.76),(.39,-.27,1.87),.073,"#cf9672",.055)
+        orb("Wrap clasp",root,(-.26,-.32,1.80),(.087,.035,.080),GOLD,2)
+        for side in (-1,1):
+            orb("Copper earring",root,(side*.365,-.181,1.33),(.043,.034,.074),GOLD,2)
+        ledger = block("Trade ledger",root,(-.28,-.48,.42),(.49,.17,.52),DARK)
+        ledger.rotation_euler.y = radians(14)
+        shaft("Ledger clasp",root,(-.39,-.57,.45),(-.12,-.57,.45),.021,GOLD)
+        shaft("Scale stand",root,(.68,-.25,.28),(.68,-.25,1.25),.030,GOLD)
+        shaft("Scale balance",root,(.42,-.25,1.19),(.93,-.25,1.19),.024,GOLD)
+        for x in (.43,.92):
+            shaft("Scale hanger",root,(x,-.25,1.17),(x,-.25,.98),.009,STEEL)
+            orb("Copper pan",root,(x,-.25,.98),(.126,.113,.034),GOLD,2)
     return root
 
 
@@ -107,7 +130,10 @@ def main():
     camera.location = Vector((0,0,1.13)) + angle
     bpy.context.preferences.filepaths.save_version = 0
     bpy.ops.wm.save_as_mainfile(filepath=str(SOURCE / "harbor-story.blend"), compress=True)
+    selected = set(sys.argv[sys.argv.index("--") + 1:]) if "--" in sys.argv else set(models)
     for key, model in models.items():
+        if key not in selected:
+            continue
         camera.location = Vector((model.location.x,0,1.13)) + angle
         scene.render.filepath = str(OUT / f"story_{key}.png")
         bpy.ops.render.render(write_still=True)

@@ -42,6 +42,37 @@ func _initialize() -> void:
 	var route = Battle.movement_route(blocked, 20, 22)
 	check(route.size() == 4 and route.back() == 22 and 21 not in route, "route traces the shortest walk around the obstacle")
 	check(Battle.movement_route(blocked, 20, 21).is_empty() and Battle.movement_route(blocked, 20, 29).is_empty(), "route excludes blocked and occupied targets")
+	var charge := Battle.create([{"type":"spear","count":4,"cell":20}],[{"type":"bandit","count":6,"cell":23}],42,{"blocks":[21]})
+	var strike_order := {"action":"attack","target":23}
+	var plan := Battle.preview(charge,strike_order)
+	check(plan.get("approach") == 13 and plan.get("route") == [10,11,12,13] and not plan.ranged,
+		"Charge uses the shortest open path with a stable tie break")
+	check(Battle.legal(charge).has(strike_order) and Battle.ai(charge) == strike_order,
+		"The player's and the AI's legal lists agree on approaching an enemy")
+	Battle.start_replay(charge)
+	check(Battle.apply(charge,strike_order) and charge.activations == 1 and charge.revision == 1
+		and charge.units[0].cell == 13 and charge.units[0].shots == 0,
+		"Approach and strike use one activation without spending ammunition")
+	check(charge.events.map(func(entry): return entry.action) == ["start","move","attack","counter"]
+		and charge.events[1].frame.units[0].cell == 13 and charge.events[2].damage >= plan.min
+		and charge.events[2].damage <= plan.max and not charge.events[2].ranged,
+		"Replay records the route, strike and retaliation in sequence with the previewed damage")
+	var unreachable := Battle.create([{"type":"spear","count":4,"cell":20}],
+		[{"type":"bandit","count":6,"cell":23}],42,{"blocks":[21,13,33],"walls":{"22":2,"24":2}})
+	var unchanged := unreachable.duplicate(true)
+	check(not Battle.apply(unreachable,strike_order) and unreachable == unchanged,
+		"Standing out of reach or behind blocked approach cells prevents the attack")
+	var ammoless := Battle.create([{"type":"archer","count":3,"cell":20}],
+		[{"type":"bandit","count":6,"cell":25}],42,{"blocks":[]})
+	var edge_order := {"action":"attack","target":25}
+	check(Battle.preview(ammoless,edge_order).ranged,"A clear ranged attack keeps its existing behavior")
+	ammoless.units[0].shots = 0
+	var edge_plan := Battle.preview(ammoless,edge_order)
+	check(edge_plan.get("route",[]).size() == 4 and not edge_plan.ranged,
+		"An archer without arrows can close at the exact movement limit")
+	ammoless.units[1].cell = 26
+	check(not Battle.legal(ammoless).has({"action":"attack","target":26}),
+		"One extra step beyond the limit prevents approaching and striking")
 	var saved_terrain: Dictionary = JSON.parse_string(JSON.stringify(blocked))
 	check(Battle.is_obstacle(saved_terrain,21) and Battle.paths(saved_terrain,20)[22] == 4,
 		"restored JSON obstacles preserve the movement detour")

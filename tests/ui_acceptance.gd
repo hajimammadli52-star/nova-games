@@ -6,6 +6,7 @@ const Combat = preload("res://battle.gd")
 var game
 var phase: String
 var snapshots := OS.get_environment("NOVA_SCREENSHOTS")
+var checked_counter_exchange := false
 
 func _initialize() -> void:
 	phase = OS.get_cmdline_user_args()[0]
@@ -79,7 +80,22 @@ func fight() -> void:
 			await click(key)
 		else:
 			await click(cmd.action)
+		if not checked_counter_exchange and cmd.action == "attack":
+			var events: Array = game.store.state.battle.get("events",[])
+			if events.size() >= 2 and events[-1].action == "counter" and events[-2].action == "attack":
+				var lines := combat_exchange_lines()
+				check(lines.has(events[-2].text) and lines.has("Cavab · " + events[-1].text.trim_suffix(" (cavab)")),
+					"Attack and its retaliation display both damage and loss reports")
+				checked_counter_exchange = true
+				await screenshot("combat-exchange")
 	check(false, "Battle never reached the result screen")
+
+func combat_exchange_lines() -> Array:
+	var panels: Array[Node] = game.find_children("*","PanelContainer",true,false)
+	for panel in panels:
+		if panel.has_meta("combat_exchange"):
+			return panel.find_children("*","Label",true,false).map(func(item): return item.text)
+	return []
 
 func check_speaker(id: String, message_contains: String = "") -> void:
 	var speakers: Array[Node] = game.find_children("*", "HBoxContainer", true, false)
@@ -143,6 +159,12 @@ func encounter(key: String, select_node: bool = true, result_action: String = "r
 	if expected.has(key):
 		check_speaker(expected[key])
 		await screenshot("story-" + key)
+	if key == "forest":
+		var vista: TextureRect = game.find_child("ForestVista",true,false)
+		check(vista != null and vista.texture.resource_path.ends_with("forest_ambush.webp"), "Forest has its own illustrated briefing")
+		check(game.sound.ambience_track == "forest" and game.sound.ambience.playing != game.muted, "Forest briefing selects the woodland sound")
+	elif key == "coast":
+		check(game.sound.ambience_track == "harbor", "Coast briefing selects the harbor sound")
 	var preview := read_briefing()
 	if key == "fort":
 		check(preview.walls.size() == 3 and preview.siege_charges == 2, "Castle briefing displays siege terrain")
@@ -155,6 +177,10 @@ func encounter(key: String, select_node: bool = true, result_action: String = "r
 	await click("encounter_start")
 	check_deployment(preview,key)
 	await click("deploy_start")
+	if key == "forest":
+		check(game.tile_nodes[0].forest and game.sound.ambience_track == "forest"
+			and game.sound.ambience.volume_db == -8.0, "Forest battle retains the location and quieter ambience")
+		await screenshot("forest-battle")
 	if key in ["duel", "pairs", "wave", "season"]:
 		await screenshot(key + "-battle")
 	if key == "season":
@@ -167,6 +193,10 @@ func encounter(key: String, select_node: bool = true, result_action: String = "r
 		await click("cell_%d" % rival_cell)
 		check(game.tile_nodes[rival_cell].poisoned, "Poison status displayed on the target")
 	await fight()
+	if key == "forest":
+		var backdrop: TextureRect = game.find_child("LocationBackdrop",true,false)
+		check(backdrop.texture.resource_path.ends_with("forest_ambush.webp")
+			and game.sound.ambience_track == "forest", "Forest victory keeps the location")
 	if key == "forest" or key == "coast":
 		var first_branch := key == ("coast" if OS.get_environment("NOVA_COAST_FIRST") == "1" else "forest")
 		var next_goal := "gəmi bileti qalıb" if key == "forest" else "yan qapının açarı qalıb"
@@ -181,6 +211,8 @@ func encounter(key: String, select_node: bool = true, result_action: String = "r
 		check_speaker("keeper", "İlk növbəni gildiyadan seçə bilərsən")
 	await screenshot(key)
 	await click(result_action)
+	if key == "forest":
+		check(game.sound.ambience_track == "harbor", "Leaving the forest restores the harbor")
 
 func run() -> void:
 	check(change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene")) == OK, "Load main scene")
@@ -190,11 +222,14 @@ func run() -> void:
 	if phase == "first":
 		var field = game.find_child("HeroName", true, false)
 		check(field != null, "Clean profile should show character creation")
+		check(game.sound.ambience.playing and game.sound.ambience.stream.loop, "The harbor sound starts with a loop")
 		await screenshot("welcome")
 		field.text = "Araz"
 		field.text_changed.emit(field.text)
 		await click("create")
 		check(game.store.state.army.size() == 2, "Two starter stacks")
+		var model: TextureRect = game.find_child("ArmyShowcase",true,false)
+		check(model != null and model.texture.get_width() == 384, "Army details show the close-up Blender render")
 		check(find_button("army_up").disabled, "First slot cannot be moved up")
 		await click("slot_1")
 		await click("army_up")
@@ -248,6 +283,7 @@ func run() -> void:
 		check(game.store.state.battle.units[0].cell == 21 and game.store.state.battle.units[1].cell == 51, "Both starting stacks moved")
 		await click("deploy_start")
 		await click("mute")
+		check(not game.sound.ambience.playing, "Harbor ambience stays off during the first hunt")
 		check_initiative_strip()
 		await screenshot("battle")
 		await click("cell_0")
@@ -259,6 +295,9 @@ func run() -> void:
 		await click("cell_29")
 		check(game.store.state.battle.units[1].shots == 5, "First ranged attack consumed one shot")
 		check_initiative_strip()
+		var shot_lines := combat_exchange_lines()
+		check(shot_lines.size() == 2 and "zərər" in shot_lines[1] and "itki" in shot_lines[1],
+			"First shot displays damage and losses without a retaliation")
 		await click("cell_25")
 		check(game.tile_nodes[22].route_step == 1 and game.tile_nodes[25].route_step == 4, "Movement preview numbers the walking route")
 		await screenshot("movement-route")
@@ -273,6 +312,7 @@ func run() -> void:
 		check(game.store.state.battle.units[1].shots == 5 and game.store.state.xp == 0, "Ammo preserved and no premature reward")
 		await click("mute")
 		check_initiative_strip()
+		check(not combat_exchange_lines().is_empty(), "Last exchange reopens from the saved event history")
 		await fight()
 		check(game.store.state.xp == 40 and game.store.state.gold == 30, "First reward credited exactly once")
 		check(game.store.available("forest") and game.store.available("coast"), "Campaign fork opened")
@@ -489,6 +529,8 @@ func run() -> void:
 			and find_button("job_mining") == null, "Working displays one active shift with a countdown")
 		await screenshot("active-shift")
 		await click("market")
+		var merchant: TextureRect = game.find_child("HarborMerchant",true,false)
+		check(merchant != null and merchant.texture.get_width() == 320, "The market has Nigar's original Blender portrait")
 		var market_balance: int = game.store.state.gold
 		await click("market_buy_wood")
 		check(game.store.state.gold == market_balance, "Market waits for confirmation")
