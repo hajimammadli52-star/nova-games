@@ -306,3 +306,9 @@ PDF-in bazar bölməsi əsasında oyunçular ağac və filiz üçün sabit qiym�
 - Toxunuş sınağında ilk seçim maneənin ətrafındakı dörd xananı nömrələdi və mümkün zərəri göstərdi. Təsdiq dəstəni seçilmiş boş xanaya apardı və ilk zərbəni eyni növbədə vurdu. Cavab zərbəsi sonra göstərildi. Nəticə bir reviziya ilə saxlandı və təkrar baxışda hərəkət və hücum ayrı hadisələrdir.
 - Hər iki kampaniya marşrutu və 54 mühərrik yoxlaması keçdi. Sınaqlar hərəkət həddinin sərhədini, bağlı qonşu xanaları, AI-nın eyni əmri seçməsini və oxçunun uzaq atış qaydasını yoxladı.
 - Yerli TCP duelində server yaxınlaşma marşrutunu və zərbəni bir əmrdə qəbul etdi. Müştərilər və tamaşaçı eyni vəziyyəti aldı. Dörd müştərili 2v2 və şəbəkə interfeysi sınaqları keçdi. 0.29.0 APK-nın v2 və v3 imzaları və hər iki Android arxitekturası təsdiqləndi.
+
+## Google girişi və bulud yaddaşı · yerli hazırlıq
+
+- Mövcud profil və kampaniya sınaqları keçdi. Brauzer yığımı saxlanmış bir döyüşü hesabın ayrıca faylına tam məzmunla köçürdü. Digər hesabın və qonaq profilinin faylları ayrı qaldı. Səhifəni yeniləyəndə hesab qeydi oxundu.
+- İki ayrı Chromium sessiyası ilə Firebase-in sınaq əvəzedicisində qonaq profilinin hesaba köçürülməsi, buludda yazılması və eyni hesabla yarımçıq döyüşün açılması yoxlandı. Sıxılma, böyük qeydin hissələrə bölünməsi, təkrar sorğu və köhnə reviziyanın rədd edilməsi ayrıca sınaqdan keçdi.
+- Canlı Firebase layihəsi Render domenini icazəli domen kimi qaytardı və Google OAuth giriş ünvanını verdi. Firestore autentifikasiyasız yaddaş sorğusunu rədd etdi. Real Google hesabı ilə giriş və cihazlararası bulud yaddaşı ayrıca təsdiqlənməlidir.

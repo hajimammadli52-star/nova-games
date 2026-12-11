@@ -110,10 +110,30 @@ Web paketi Godot 4.7.2 və həmin versiyanın export şablonları ilə yeniləni
 
 ```sh
 build_dir=$(mktemp -d)
-godot --headless --path . --export-release Web "$build_dir/index.html"
+sh web-account/build.sh "$build_dir"
 python3 -m http.server 3000 --directory "$build_dir"
 ```
 
 ## Şəkilli oyun kitabı
 
 [0.29.0 üçün PDF bələdçi](docs/Duman-Limani-Oyun-Kitabi-0.29.0.pdf) döyüş qaydalarını, kampaniyanı, personaj modellərini və oyun rejimlərini göstərir.
+
+
+### Google hesabı ilə bulud yaddaşı
+
+Firestore üçün qaydalar `web-account/firestore.rules` faylındadır. Firebase layihəsində **Authentication → Sign-in method → Google** seç və **Authorized domains** siyahısına `duman-limani.onrender.com` domenini əlavə et. Standart Firestore bazası yarat, Web app qeydiyyatdan keçir və tətbiqin açıq parametrlərini `web-account/firebase-config.example.json` nümunəsindəki kimi ayrıca JSON faylında saxla.
+
+```sh
+# Firebase CLI qoşulduqdan sonra, Firebase layihə ID-si ilə:
+cd web-account
+firebase deploy --only firestore:rules --project PROJECT_ID
+cd ..
+build_dir=$(mktemp -d)
+FIREBASE_WEB_CONFIG=/absolute/path/firebase-web-config.json sh web-account/build.sh "$build_dir"
+```
+
+Yığımı `render-web` qolunun `web/` qovluğuna köçür. Google düyməsi yalnız Web app parametrləri əlavə edildikdə açılır. İlk dəfə Gmail ilə daxil olanda bulud qeydi yoxdursa, brauzerdəki əvvəlki oyunu qoşmaq təklif olunur. Əks halda hesab üzrə qeyd açılır. Paralel istifadə olunan iki cihaz fərqli gedişlər saxlayanda əvvəlki qeyd avtomatik əvəz edilmir. Bulud qeydi və yerli qonaq yaddaşı ayrı fayllardadır.
+
+```sh
+node tests/cloud_save_test.mjs
+```

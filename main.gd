@@ -28,6 +28,8 @@ const UNIT = {"spear":"Nizəçi","archer":"Oxçu","bandit":"Quldur","ranger":"İ
 const SIGN = {"spear":"◆","archer":"➶","bandit":"✦","ranger":"➶"}
 
 var store = Profile.new()
+var web_account
+var web_account_callbacks: Array = []
 var page = "welcome"
 var node_id = "hunt"
 var selected = -1
@@ -66,18 +68,56 @@ func _ready():
 	if ResourceLoader.exists("res://sound.gd"):
 		sound = load("res://sound.gd").new()
 		add_child(sound)
+	_restore_profile()
+	if OS.has_feature("web"):
+		web_account = JavaScriptBridge.get_interface("DumanAccount")
+		if web_account:
+			for handler in [_cloud_read_local,_cloud_open_profile]:
+				web_account_callbacks.append(JavaScriptBridge.create_callback(handler))
+			web_account.attach(web_account_callbacks[0],web_account_callbacks[1])
+
+func _restore_profile() -> void:
+	showing_finish = false
+	node_id = "hunt"
+	var start := "welcome"
 	if store.load_game():
 		var saved = str(store.state.get("screen","map"))
 		if saved in ["result","battle","encounter","army","profile","hero","castle","journal","map","guild_hall","cup","captain","mail","harbor_work","market"]:
-			page = saved
+			start = saved
 		else:
-			page = "map"
-		if page == "profile": page = "hero"
+			start = "map"
+		if start == "profile": start = "hero"
 		node_id = str(store.state.get("point","hunt"))
-		if page == "battle" and store.state.battle.is_empty(): page = "map"
-		if page == "battle": node_id = str(store.state.battle.get("node_id","hunt"))
-		if page == "encounter": node_id = str(store.state.get("selected_node",node_id))
-	render()
+		if start == "battle" and store.state.battle.is_empty(): start = "map"
+		if start == "battle": node_id = str(store.state.battle.get("node_id","hunt"))
+		if start == "encounter": node_id = str(store.state.get("selected_node",node_id))
+	show_page(start)
+
+func _cloud_profile(uid: String):
+	if uid.is_empty():
+		return Profile.new()
+	var allowed := RegEx.new()
+	allowed.compile("^[A-Za-z0-9_-]{1,128}$")
+	if not allowed.search(uid):
+		return null
+	return Profile.new("user://profile-%s.json" % uid)
+
+func _cloud_read_local(args: Array) -> void:
+	var account = _cloud_profile(str(args[0]))
+	web_account.reply(account.snapshot() if account and account.load_game() else "")
+
+func _cloud_open_profile(args: Array) -> void:
+	var uid := str(args[0])
+	var raw := str(args[1])
+	var account = _cloud_profile(uid)
+	if not account or (not raw.is_empty() and not account.import_snapshot(raw)):
+		web_account.reply(false)
+		return
+	store = account
+	if not uid.is_empty():
+		store.saved.connect(func(snapshot): web_account.onSave(uid,snapshot))
+	_restore_profile()
+	web_account.reply(true)
 
 func _process(_delta: float) -> void:
 	if page != "harbor_work" or not is_instance_valid(job_clock):
@@ -1224,7 +1264,10 @@ func perform_cmd(cmd):
 	render()
 	animate_events(recent)
 	if showing_finish:
+		var finishing_store = store
 		await get_tree().create_timer(maxf(.55,visible_time + .36)).timeout
+		if store != finishing_store:
+			return
 		showing_finish = false
 		resolve_battle()
 

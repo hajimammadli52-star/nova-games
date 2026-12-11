@@ -2,6 +2,7 @@ extends RefCounted
 ## Local game aggregate. Persist a complete transaction before publishing it to the UI.
 const WORLD = preload("res://data/world.json")
 const Battle = preload("res://battle.gd")
+signal saved(snapshot: String)
 var state:Dictionary = {}
 var last_error:String = ""
 var path:String
@@ -19,8 +20,11 @@ func _read(file_name:String) -> Dictionary:
 	var source = FileAccess.open(file_name, FileAccess.READ)
 	if not source:
 		return {}
+	return decode_snapshot(source.get_as_text())
+
+func decode_snapshot(snapshot: String) -> Dictionary:
 	var parsed = JSON.new()
-	if parsed.parse(source.get_as_text()) != OK:
+	if parsed.parse(snapshot) != OK:
 		return {}
 	var envelope = parsed.data
 	if not envelope is Dictionary or not envelope.get("payload") is String:
@@ -35,19 +39,36 @@ func _read(file_name:String) -> Dictionary:
 		return {}
 	return record
 
+func snapshot() -> String:
+	if state.is_empty():
+		return ""
+	for candidate in [path,path + ".bak"]:
+		var raw := FileAccess.get_file_as_string(candidate)
+		if not decode_snapshot(raw).is_empty():
+			return raw
+	return ""
+
+func import_snapshot(raw: String) -> bool:
+	var record := decode_snapshot(raw)
+	return not record.is_empty() and _commit(record,raw)
+
+func _encode(record: Dictionary) -> String:
+	var payload := JSON.stringify(record,"",true,true)
+	return JSON.stringify({"sha":payload.sha256_text(),"payload":payload})
+
 func load_game() -> bool:
 	state = _read(path)
 	if state.is_empty():
 		state = _read(path + ".bak")
 	return not state.is_empty()
 
-func _commit(next:Dictionary) -> bool:
-	var payload = JSON.stringify(next,"",true,true)
+func _commit(next:Dictionary, snapshot_override: String = "") -> bool:
+	var encoded := _encode(next) if snapshot_override.is_empty() else snapshot_override
 	var temp_path = path + ".tmp"
 	var file = FileAccess.open(temp_path,FileAccess.WRITE)
 	if file == null:
 		return _fail("Saxlama faylı açıla bilmədi.")
-	file.store_string(JSON.stringify({"sha":payload.sha256_text(),"payload":payload}))
+	file.store_string(encoded)
 	file.flush()
 	file.close()
 	if _read(temp_path).is_empty():
@@ -59,6 +80,7 @@ func _commit(next:Dictionary) -> bool:
 		return _fail("Yazı tamamlanmadı.")
 	state = next
 	last_error = ""
+	saved.emit(encoded)
 	return true
 
 func _day() -> String:
