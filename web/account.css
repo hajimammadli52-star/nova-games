@@ -1,0 +1,25 @@
+#duman-account {
+    position: fixed;
+    z-index: 4;
+    right: max(.5rem, env(safe-area-inset-right));
+    bottom: max(.5rem, env(safe-area-inset-bottom));
+    max-width: 64vw;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: center;
+    gap: .4rem;
+    font: 13px system-ui, sans-serif;
+    color: #f4eddb;
+}
+#duman-account button, #duman-account span:not(:empty) {
+    border: 1px solid #537f7b;
+    border-radius: 6px;
+    background: #172c34;
+    color: #f4eddb;
+    padding: .45rem .65rem;
+}
+#duman-account button:first-of-type {
+    color: #101f28;
+    background: #f4c779;
+}
